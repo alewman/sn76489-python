@@ -334,14 +334,14 @@ All of these at every tick of their streams:
 | 3 | **A write to a tone value or to the noise control reaches the model's generators one tick later** than the core applies it. After a noise write the model's output keeps its old bit for one more tick, and a shift on that tick is lost to the restart | one tick (16 clocks) | No source speaks to it. Open: U7, U9 |
 | 4 | **At noise rate 3 the model shifts one tick after the third tone rises**; the core shifts on the tick it rises. Both shift on the rising edge, so the core's choice for U6 agrees | one tick | No. The manuals say the tone's output is the clock, not when within a tick. Open: U6 |
 | 5 | The fixed-rate noise divider behaves as in difference 2 when the rate changes | up to one divider period | As 2 |
-| 6 | **Leaving noise rate 3 for a fixed rate**: the model's first shifts afterwards fall at a different phase from the core's and from the stand-in's. Ten accounts of what the divider does during rate 3 were tried against the output; none fitted more than half of 60 trials | within one divider period, once per transition | Not characterised. The core's own rule here (the divider stands still during rate 3) is a choice. Open |
+| 6 | **Leaving noise rate 3 for a fixed rate**: the model's first shifts afterwards fall at a different phase from the core's and from the stand-in's. Seventeen accounts of what the divider does during rate 3 were tried against the output; the best fitted 29 of 60 trials | within one divider period, once per transition | Not characterised. The core's own rule here (the divider stands still during rate 3) is a choice. Open |
 | 7 | **Test override.** With bit 9 of its test input set the model's output is a held level: the chosen channel's volume level minus 3.177 (in units where one channel at full volume is 1.0). The core gives four times the chosen channel's level. Both are constant, follow the chosen channel's attenuation and ignore the square waves; bits 11-10 choose the channel in both, and no other bit of the 16 changes the model's output | a factor of four in the size of the level steps, and an offset | Partly. Plutiedev's paragraph gives the bits and "replaced with the volume level of one of them"; it does not say whether one level or four are heard. Open: U15. The core keeps the literal reading (D7) |
 | 8 | **Sub-tick write timing.** Over 64 consecutive clocks: an attenuation write in the last clock of the core's tick, or a noise write in its last five, can count for the tick after in the model. Tone writes showed no such window | under one tick | No source. Open: U9 |
 
 Differences 2 to 5 together account for every tick of every stream outside the
 test bits and transition 6: the stand-in with those behaviours equals the model on
-43 streams, including four random streams of 400 writes each (about 75,000 ticks
-apiece).
+43 streams, including four random streams of up to 400 writes each (about 75,000
+ticks apiece).
 
 **The core was not changed to match the model** in any of these. Two things were
 taken from running it, both said above: the starting phase (a choice either way),

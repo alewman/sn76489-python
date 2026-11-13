@@ -83,7 +83,7 @@ def test_the_discrete_chip_powers_on_at_full_volume_with_a_low_tone():
     assert psg.tone == [0, 0, 0]
     levels = left(psg, 1024 * 4)
     assert levels[0] == 0.0 and levels[1024] == 3.0  # three tones in step, 109 Hz
-    assert max(levels) == 4.0  # and the noise channel's pulse on top, one tick in 15 shifts
+    assert max(levels) == 4.0  # with the noise channel's periodic pulse on top
 
 
 @pytest.mark.parametrize("variant", ALL, ids=variant_id)

@@ -23,7 +23,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["reference", "trash", "seed"]
+extend-exclude = ["reference", "trash"]
 
 [tool.ruff.format]
 # Documents keep their own layout; ruff would otherwise reformat their code blocks.
