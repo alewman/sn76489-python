@@ -36,7 +36,7 @@ def test_tone_value_zero_behaves_as_one_on_segas_parts(variant):
     write_tone(one, 0, 1)
     stream = bits(zero, 200)
     assert stream == bits(one, 200)
-    assert stream == [1, 0] * 100
+    assert stream == [0, 1] * 100
 
 
 @pytest.mark.parametrize("variant", SEGA_PARTS, ids=variant_id)
@@ -70,7 +70,9 @@ def test_noise_at_rate_three_with_the_third_tone_at_zero_on_the_discrete_chip():
     MAME's change log says this case was "tested on hardware for noise"."""
     psg = solo(SN76489AN, 3)
     psg.write(0xE3)
-    assert rises(bits(psg, 2048 * 15 * 2 + 8))[:2] == [2048 * 13, 2048 * 28]
+    # The tone falls on the first tick and rises 1,024 ticks on; the set bit
+    # reaches the output on the 14th shift, then every 15th.
+    assert rises(bits(psg, 2048 * 15 * 2 + 8))[:2] == [1024 + 2048 * 13, 1024 + 2048 * 28]
 
 
 def test_the_discrete_chip_powers_on_at_full_volume_with_a_low_tone():
@@ -80,7 +82,8 @@ def test_the_discrete_chip_powers_on_at_full_volume_with_a_low_tone():
     assert psg.volume == [0, 0, 0, 0]
     assert psg.tone == [0, 0, 0]
     levels = left(psg, 1024 * 4)
-    assert levels[0] == 3.0 and levels[1024] == 0.0  # three tones in step, 109 Hz
+    assert levels[0] == 0.0 and levels[1024] == 3.0  # three tones in step, 109 Hz
+    assert max(levels) == 4.0  # and the noise channel's pulse on top, one tick in 15 shifts
 
 
 @pytest.mark.parametrize("variant", ALL, ids=variant_id)
@@ -218,9 +221,12 @@ def test_a_noise_write_does_not_restart_the_rate_divider(variant):
 
 
 def test_the_starting_state_no_source_describes():
-    """CHOICE (spec 10.6, U10): counters and flip-flops cleared, the shift register
-    as after a noise write, the divide-by-16 at the start of its cycle."""
+    """CHOICE (spec 10.6, U10), the seed's: counters at zero and tone flip-flops
+    set, so each tone falls on the first tick; the shift register as after a noise
+    write; the divide-by-16 at the start of its cycle. The Nuked-PSG closed box
+    starts in the same phase (docs/validation.md, rung 5), which is why the seed's
+    value was kept over any other; it is not evidence about a console."""
     psg = SN76489(SEGA_VDP_PSG)
-    assert psg.counters == [0, 0, 0] and psg.outputs == [0, 0, 0]
+    assert psg.counters == [0, 0, 0] and psg.outputs == [1, 1, 1]
     assert (psg.noise_counter, psg.noise_input, psg.lfsr) == (0, 0, 0x8000)
     assert psg.clock_remainder == 0 and psg.test == 0

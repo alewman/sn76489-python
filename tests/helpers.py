@@ -66,13 +66,13 @@ def noise_bits(variant, control: int, shifts: int) -> list[int]:
 
     The register is clocked through rate 3 with the third tone value at 1, which
     toggles that tone every tick, so the register shifts once in two ticks. From
-    power-on the tone's first toggle is a rise (the core's chosen starting state),
-    so the first shift is on the first tick.
+    power-on the tone's first toggle is a fall (the core's chosen starting state),
+    so the first shift is on the second tick.
     """
     psg = solo(variant, 3)
     write_tone(psg, 2, 1)
     psg.write(0xE0 | (control & 0x04) | 0x03)
-    return bits(psg, 2 * shifts)[0::2]
+    return bits(psg, 2 * shifts)[1::2]
 
 
 def sha256(data: bytes) -> str:

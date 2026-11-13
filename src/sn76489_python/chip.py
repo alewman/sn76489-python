@@ -60,11 +60,11 @@ class SN76489:
         self.stereo = 0xFF
         self.latched = variant.power_on_latch
         # No source says where the counters, flip-flops, divider and shift register
-        # stand at power-on (spec 10.6, U10). CHOICE: counters and flip-flops
-        # cleared, the shift register as a noise write leaves it, the divide-by-16
-        # at the start of its cycle.
+        # stand at power-on (spec 10.6, U10). CHOICE, the seed's: counters at zero,
+        # tone flip-flops set, so each falls on the first tick; the shift register
+        # as a noise write leaves it; the divide-by-16 at the start of its cycle.
         self.counters = [0, 0, 0]
-        self.outputs = [0, 0, 0]
+        self.outputs = [1, 1, 1]
         self.noise_counter = 0
         self.noise_input = 0
         self.lfsr = 1 << (variant.lfsr_bits - 1)
