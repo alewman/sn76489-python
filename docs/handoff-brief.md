@@ -186,3 +186,29 @@ stance on AI-written posts was not checked.
 **D13. The live SMS Power page was not reachable** (a time-out, then HTTP 503), so
 the snapshot in sms-python was not compared with the current page.
 *Recommendation*: the build session tries again before relying on S6.
+
+## Decisions taken (2026-11-12)
+
+The owner does not rule on chip-level questions; where a source cannot settle one,
+the builder takes the recommendation above, marks the behaviour **provisional** in
+the code and in the spec with the source's tier, and keeps it as variant data so a
+later measurement changes one value. As decided:
+
+| | Decision |
+| --- | --- |
+| D1 | The traced netlist may be **run** as a closed box under rule 8, never read. Not needed for the first build. |
+| D2 | The non-commercial die photograph stays unread. |
+| D3 | Sega parts: tone value 1 toggles every tick; value 0 behaves as value 1. Provisional. |
+| D4 | Discrete chip: tone value 0 is a period of 1,024. Provisional (emulator tier). |
+| D5 | Discrete chip: not reset at power-on; the variant powers up as the sources describe, and a board may ask for a silent start. Provisional. |
+| D6 | Sega parts latch tone 0 at power-on. Provisional. |
+| D7 | `write_test` exists only on the Mega Drive variant and follows the one published paragraph. Provisional, untested. |
+| D8 | **Deferred.** The owner's Genesis has a broken controller port; no recordings until it is repaired. Rung 4 stays empty and the README says so. |
+| D9 | Models run as detectors: Nuked-PSG (run only) and MAME's device. Genesis Plus GX is not run. |
+| D10 | Sega's manuals are cited and quoted a sentence at a time; no tables or pages are copied. |
+| D11 | The core ships the ideal 2 dB table; a measured curve is a table a board passes in. |
+| D12 | Nothing is posted to SMS Power for now. |
+| D13 | The build session tries the live SMS Power page again before relying on the snapshot. |
+
+D3 changes what is heard: sample playback through the PSG is quieter than with the
+seed. The README states it as provisional.
