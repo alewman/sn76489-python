@@ -49,6 +49,7 @@ copied; `fetch_references.py --local` checks that they are still the bytes read.
 | S20 | Mitsutaka Okazaki, emu76489 | `reference/emu76489/` (<https://github.com/digital-sound-antiques/emu76489> at `c0fa097`) | MIT, © 2014 Mitsutaka Okazaki (`LICENSE` read) | 5 | direct. Its header names its references: the data sheet, MAME's `sn76489.c` and SMS Power's text. It models the Sega part only and is not independent of S6 |
 | S21 | Renaldas Zioma, tt05-psg-sn76489, a Verilog SN76489 for Tiny Tapeout | <https://github.com/rejunity/tt05-psg-sn76489> at `8b85ee9` (not fetched) | Apache-2.0 | 4 | README by summary; the Verilog was not opened. Useful as an index: it is where S14, S16, S17 and S18 were found |
 | S22 | Wikipedia, "Texas Instruments SN76489" | <https://en.wikipedia.org/wiki/Texas_Instruments_SN76489> | CC BY-SA | 3, secondary | summary |
+| S24 | SMS Power forum thread 17116, "SMS Test Suite", June 2018: one remark by Maxim on rewriting the noise register | `sms-python/reference/smspower-forum/topic-17116.txt` | forum posts; cited | 3 | direct, the PSG passages only |
 | S23 | Heliophobe and Maxim, "SMS Sound Test"; "SG-1000 Sound Test" | `sms-python/tests/test_roms/smspower/SMSSoundTest-SMS-1.2.zip`, `SG1000SoundTestCV-SG-1.0.zip` | homebrew, no licence seen | 3 (a tool) | not run here; listed because the boards pin them |
 
 Nothing was ported from any of these. S19 and S20 are the only source code read, and
@@ -134,7 +135,7 @@ Only S19 (MAME) speaks to these:
 
 - Tone value 0 on the discrete TI chip acting as a period of 1,024.
 - The volume registers of a discrete chip standing at 0 (loudest) at power-on.
-- Sega's part starting with register 3 (tone 2's volume) latched.
+- Sega's part starting with register 3 (the second tone channel's attenuation) latched.
 - The discrete chip's noise taking two shifts longer to appear after a reset than a
   plain 15-stage register would (its model of the SN76489A).
 - Which parts invert their output (S9 and S14 each show it for one BBC Micro).
