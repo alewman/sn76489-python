@@ -63,6 +63,9 @@ class SN76489:
         # stand at power-on (spec 10.6, U10). CHOICE, the seed's: counters at zero,
         # tone flip-flops set, so each falls on the first tick; the shift register
         # as a noise write leaves it; the divide-by-16 at the start of its cycle.
+        # The seed's value for the flip-flops was kept after a closed-box model
+        # of the Mega Drive's part was seen to start in that phase
+        # (docs/validation.md, rung 5). That is a model's opinion, not evidence.
         self.counters = [0, 0, 0]
         self.outputs = [1, 1, 1]
         self.noise_counter = 0
