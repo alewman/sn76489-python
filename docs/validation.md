@@ -53,7 +53,7 @@ Every check is a row of a printed table or a sentence, cited by document and pag
 - Register address field, all eight codes (S1 Table 4, S4 section 3).
 - Two-byte tone load and one-byte attenuation and noise loads (S1 section 6, S3).
 - The latched register persists across data bytes (S1 section 4).
-- f = N / (32 n): all 48 rows of the Game Gear manual's note table (S4 `psg-6`), to
+- f = N / (32 n): all 51 rows of the Game Gear manual's note table (S4 `psg-6`), to
   the three decimals printed; the 440 Hz worked example (S4 `psg-2`: n = 254,
   440.397 Hz).
 - n = 1 gives N / 32 (S4 `psg-7`: "Maximum frequency is n = 1").

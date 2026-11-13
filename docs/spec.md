@@ -112,7 +112,7 @@ in logic. S6's history says the noise captured from both matched. The Master Sys
    decrements to zero, a borrow signal is produced. This borrow signal toggles the
    frequency flip-flop and also reloads the tone counter"; S3; S6).
 2. So a value n gives a square wave of 2n ticks: f = N / (32 n). **documented** (S1;
-   S4, whose table of 48 notes gives for example n = 254, 440.397 Hz; S6). **measured**
+   S4, whose table of 51 notes gives for example n = 254, 440.397 Hz; S6). **measured**
    on a BBC Micro at n = 25 and 4 MHz, 5,000 Hz (S9).
 3. Duty is 50 %. **documented** (S4 section 4).
 4. A new tone value is used at the next reload; the running count is not disturbed.
