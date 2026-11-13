@@ -50,7 +50,7 @@ copied; `fetch_references.py --local` checks that they are still the bytes read.
 | S21 | Renaldas Zioma, tt05-psg-sn76489, a Verilog SN76489 for Tiny Tapeout | <https://github.com/rejunity/tt05-psg-sn76489> at `8b85ee9` (not fetched) | Apache-2.0 | 4 | README by summary; the Verilog was not opened. Useful as an index: it is where S14, S16, S17 and S18 were found |
 | S22 | Wikipedia, "Texas Instruments SN76489" | <https://en.wikipedia.org/wiki/Texas_Instruments_SN76489> | CC BY-SA | 3, secondary | summary |
 | S24 | SMS Power forum thread 17116, "SMS Test Suite", June 2018: one remark by Maxim on rewriting the noise register | `sms-python/reference/smspower-forum/topic-17116.txt` | forum posts; cited | 3 | direct, the PSG passages only |
-| S23 | Heliophobe and Maxim, "SMS Sound Test"; "SG-1000 Sound Test" | `sms-python/tests/test_roms/smspower/SMSSoundTest-SMS-1.2.zip`, `SG1000SoundTestCV-SG-1.0.zip` | homebrew, no licence seen | 3 (a tool) | not run here; listed because the boards pin them |
+| S23 | "SMS Sound Test" (Heliophobe and Maxim, per sms-python's validation.md) and the "SG-1000 Sound Test" pinned beside it (author not checked) | `sms-python/tests/test_roms/smspower/SMSSoundTest-SMS-1.2.zip`, `SG1000SoundTestCV-SG-1.0.zip` | homebrew, no licence seen | 3 (a tool) | not run here; listed because the boards pin them |
 
 Nothing was ported from any of these. S19 and S20 are the only source code read, and
 both are permissive.
@@ -61,7 +61,7 @@ both are permissive.
 |----|------|---------|
 | S16n | The netlist of S16: `VDP/PSG/PSG.v` (36 KB Verilog), `Logisim/*.circ`, `CellsPy/`, `PSG_WikiEng/cells.md`, the traced images | CC0, so rule 4 allows it. Not opened because `topo.md` credits the cell map to the author of the Nuked models, whose wishes about AI use are unknown here (rule 7), and because a netlist of the Mega Drive's PSG is the nearest thing to a blueprint of the withdrawn core's subject. Decision D1 |
 | S17 | The die annotation, beyond the one reduced view | Its own licence line is non-commercial. Decision D2 |
-| S18 | siliconpr0n's photograph of an SN76489AN die, <https://siliconpr0n.org/map/ti/sn76489an/> | Unannotated photograph; settles nothing without tracing it. Not opened |
+| S18 | siliconpr0n's photograph of an SN76489AN die, <https://siliconpr0n.org/map/ti/sn76489an/> | Listed by S21's README as a high-resolution die photograph. A photograph settles nothing without tracing it. Not opened |
 | — | Nuked-PSG, Nuked-MD, wherever they sit (copies exist under `megadrive-python/reference/` and `sms-python/reference/src/`) | restart.md rule 1 |
 | — | Genesis Plus GX, Gearsystem, openMSX, BlastEm, jt89 (a GPL Verilog SN76489) | restart.md rule 1 |
 | — | `/data/backup/nuked-derived/` | restart.md rule 2 |
