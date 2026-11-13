@@ -176,8 +176,9 @@ def test_stereo_is_readable():
 
 def test_write_test_exists_only_on_the_mega_drives_part():
     # Decision D7 (handoff-brief.md), correcting api.md.
-    YM = SN76489(YM7101_PSG)
-    YM.write_test(0x0200)
+    mega_drive = SN76489(YM7101_PSG)
+    mega_drive.write_test(0x0200)
+    assert mega_drive.test == 1
     for variant in (SN76489AN, SEGA_VDP_PSG, GAME_GEAR_PSG):
         with pytest.raises(AttributeError):
             SN76489(variant).write_test(0x0200)
