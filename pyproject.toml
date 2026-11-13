@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sn76489-python"
+version = "0.1.0.dev0"
+description = "The SN76489 sound generator and its Sega relatives, written from documents"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff==0.16.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sn76489_python"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["reference", "trash", "seed"]
+
+[tool.ruff.format]
+# Documents keep their own layout; ruff would otherwise reformat their code blocks.
+exclude = ["*.md"]

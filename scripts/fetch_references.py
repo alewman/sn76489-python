@@ -15,9 +15,13 @@ script exits 1. Nothing is ever deleted or overwritten: move a bad file into
 trash/ by hand and run again.
 
 What is deliberately NOT fetched (docs/phase0.md, "Sources not read"):
-the netlist, Verilog and Logisim files of emu-russia/SEGAChips VDP/PSG, which
-wait on a decision by the owner; and every reference model for the closed-box
-rung, which is a build-phase job under restart.md rule 8.
+the netlist, Verilog and Logisim files of emu-russia/SEGAChips VDP/PSG (decision
+D1: they may be run as a closed box, never read; not needed for the first build).
+
+Nuked-PSG (GPL-2.0-or-later) IS fetched, for the closed-box rung only, under
+restart.md rule 8: validation/nuked_harness.c is compiled against it and nothing
+else touches it. Only ympsg.h, LICENSE and README.md may be opened. ympsg.c is
+compiled and never opened, searched or quoted, including when a comparison fails.
 """
 
 from __future__ import annotations
@@ -38,6 +42,9 @@ SEGACHIPS = "https://raw.githubusercontent.com/emu-russia/SEGAChips/1b378b45c8f0
 EMU76489 = "https://raw.githubusercontent.com/digital-sound-antiques/emu76489/c0fa097060e022db237163d79704025435042997"
 TESTROM = "https://raw.githubusercontent.com/JoppyFurr/SN76489-TestRom/7d2068dfc1713890844f47a0adc00a6561d07cf0"
 DIE = "https://raw.githubusercontent.com/gchiasso/76489A-analysis/c552112ad479aca30f93eef64d202bb875ca7f8e"
+NUKED_PSG = (
+    "https://raw.githubusercontent.com/nukeykt/Nuked-PSG/d15a168c676f4669e23660be9225b34ad7c1764e"
+)
 KORTINK = "https://www.zeridajh.org/articles/me_sn76489_sound_chip_details"
 
 
@@ -52,13 +59,33 @@ class Pin:
 PINS: tuple[Pin, ...] = (
     # John Kortink, "SN76489 sound chip details" (2002): a BBC Micro capture.
     # "Feel free to use this information ... if you give me a suitable credit."
-    Pin("kortink/index.html", f"{KORTINK}/index.html", "c891592325ec281cce69ee032f4e8f57047b428530dd0feeacea587c2018fdf5"),
-    Pin("kortink/white_noise.bin", f"{KORTINK}/downloads/white_noise.bin", "ae43bc97f5c6d9524c56d7f1e8925242d6ac8a0bd40b33052c8eadd68bcbd6df"),
+    Pin(
+        "kortink/index.html",
+        f"{KORTINK}/index.html",
+        "c891592325ec281cce69ee032f4e8f57047b428530dd0feeacea587c2018fdf5",
+    ),
+    Pin(
+        "kortink/white_noise.bin",
+        f"{KORTINK}/downloads/white_noise.bin",
+        "ae43bc97f5c6d9524c56d7f1e8925242d6ac8a0bd40b33052c8eadd68bcbd6df",
+    ),
     # emu-russia/SEGAChips, CC0-1.0: the prose pages of the Mega Drive VDP PSG
     # study and the two TI manuals it carries. The netlist files are not fetched.
-    Pin("segachips/LICENSE", f"{SEGACHIPS}/LICENSE", "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"),
-    Pin("segachips/Readme.md", f"{SEGACHIPS}/Readme.md", "4caa609e8ee61cdf10802af83b563a9f6e54bf0942f02824bafec3ff352818f9"),
-    Pin("segachips/VDP/PSG/Readme.md", f"{SEGACHIPS}/VDP/PSG/Readme.md", "073c81b55c0ce01b1fcd2e570671cc8d39370df3563b48b2e107dd5d5451ad59"),
+    Pin(
+        "segachips/LICENSE",
+        f"{SEGACHIPS}/LICENSE",
+        "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    ),
+    Pin(
+        "segachips/Readme.md",
+        f"{SEGACHIPS}/Readme.md",
+        "4caa609e8ee61cdf10802af83b563a9f6e54bf0942f02824bafec3ff352818f9",
+    ),
+    Pin(
+        "segachips/VDP/PSG/Readme.md",
+        f"{SEGACHIPS}/VDP/PSG/Readme.md",
+        "073c81b55c0ce01b1fcd2e570671cc8d39370df3563b48b2e107dd5d5451ad59",
+    ),
     Pin(
         "segachips/VDP/PSG/Docs/PSG_Other_Credits.txt",
         f"{SEGACHIPS}/VDP/PSG/Docs/PSG_Other_Credits.txt",
@@ -74,29 +101,120 @@ PINS: tuple[Pin, ...] = (
         f"{SEGACHIPS}/VDP/PSG/Docs/SN76494_SN76494A_SN76496_SN76496A_Application_Manual.pdf",
         "3f55896359ad7aac955d492677e822d8df004d7021b0a1b685a535a97b0a960d",
     ),
-    Pin("segachips/VDP/PSG/PSG_WikiEng/Readme.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/Readme.md", "e835d1c64f2413b268198c69cd5f52b4e0d7e8f1e7e8c45eb99daa5d44578a6c"),
-    Pin("segachips/VDP/PSG/PSG_WikiEng/topo.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/topo.md", "ee3f186a50e3a68e958649d29715fcc01074416533d53c4beca6ed0ca685788b"),
-    Pin("segachips/VDP/PSG/PSG_WikiEng/dac.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/dac.md", "95366c6e0206e60636f7f952799ccceeffa3f6f443292ea68a4159cd68792d43"),
-    Pin("segachips/VDP/PSG/PSG_WikiEng/pads.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/pads.md", "b894d049f0e98a7d5f8d08e30b66642807030cabbe5f40e5ff84aa94fa343e7c"),
-    Pin("segachips/VDP/PSG/PSG_WikiRus/clk.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiRus/clk.md", "56087d0fd7327f7766ec87f06e102ffe3cd5269cb6290656c802081ee11690d4"),
-    Pin("segachips/VDP/PSG/PSG_WikiRus/test.md", f"{SEGACHIPS}/VDP/PSG/PSG_WikiRus/test.md", "cd77b4a756d6abaf1695cf259e3fa4214a73a7e92c70542985026ceacb789030"),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiEng/Readme.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/Readme.md",
+        "e835d1c64f2413b268198c69cd5f52b4e0d7e8f1e7e8c45eb99daa5d44578a6c",
+    ),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiEng/topo.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/topo.md",
+        "ee3f186a50e3a68e958649d29715fcc01074416533d53c4beca6ed0ca685788b",
+    ),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiEng/dac.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/dac.md",
+        "95366c6e0206e60636f7f952799ccceeffa3f6f443292ea68a4159cd68792d43",
+    ),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiEng/pads.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiEng/pads.md",
+        "b894d049f0e98a7d5f8d08e30b66642807030cabbe5f40e5ff84aa94fa343e7c",
+    ),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiRus/clk.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiRus/clk.md",
+        "56087d0fd7327f7766ec87f06e102ffe3cd5269cb6290656c802081ee11690d4",
+    ),
+    Pin(
+        "segachips/VDP/PSG/PSG_WikiRus/test.md",
+        f"{SEGACHIPS}/VDP/PSG/PSG_WikiRus/test.md",
+        "cd77b4a756d6abaf1695cf259e3fa4214a73a7e92c70542985026ceacb789030",
+    ),
     # Mitsutaka Okazaki, emu76489, MIT: an emulator, tier 5.
-    Pin("emu76489/LICENSE", f"{EMU76489}/LICENSE", "e0db14654c1f977ec384c3fad3baf6e1f4d21c8369946823bbb6d4e06ebc372b"),
-    Pin("emu76489/README.md", f"{EMU76489}/README.md", "09f75deafcd9c7485e37a6f38c0aac443879ad092ef022bb18f10d09cdbde85c"),
-    Pin("emu76489/emu76489.h", f"{EMU76489}/emu76489.h", "00ef9706d0779c1e3e2ebb1346175c69c05009f6750940a74e8ab51d16be9596"),
-    Pin("emu76489/emu76489.c", f"{EMU76489}/emu76489.c", "8680fd1139fe65b0ad339db1e38f4a83c8ac4c2fff9bded26d12b2752cb219db"),
+    Pin(
+        "emu76489/LICENSE",
+        f"{EMU76489}/LICENSE",
+        "e0db14654c1f977ec384c3fad3baf6e1f4d21c8369946823bbb6d4e06ebc372b",
+    ),
+    Pin(
+        "emu76489/README.md",
+        f"{EMU76489}/README.md",
+        "09f75deafcd9c7485e37a6f38c0aac443879ad092ef022bb18f10d09cdbde85c",
+    ),
+    Pin(
+        "emu76489/emu76489.h",
+        f"{EMU76489}/emu76489.h",
+        "00ef9706d0779c1e3e2ebb1346175c69c05009f6750940a74e8ab51d16be9596",
+    ),
+    Pin(
+        "emu76489/emu76489.c",
+        f"{EMU76489}/emu76489.c",
+        "8680fd1139fe65b0ad339db1e38f4a83c8ac4c2fff9bded26d12b2752cb219db",
+    ),
     # JoppyFurr, SN76489 TestRom, MIT: the source of the ROMs sms-python pins.
-    Pin("sn76489-testrom/LICENSE.txt", f"{TESTROM}/LICENSE.txt", "e2a17aabbc383691ebb2da310ac180b1fded360df214a3b543d5112cd474637f"),
-    Pin("sn76489-testrom/README.md", f"{TESTROM}/README.md", "1fe5b1c0f91374fc4663dfea4531a4f5e40d62b8b639bbc704af8e70ca1bc1bc"),
-    Pin("sn76489-testrom/source/main.c", f"{TESTROM}/source/main.c", "d9ac476785b81a92ba5dfa5661790135242dc5d2fc0caa7fe5ce8bab5da7ff97"),
-    Pin("sn76489-testrom/source/register.c", f"{TESTROM}/source/register.c", "a5d2c6d15aebdc50ab92df3b5e13c95c506d3290a1f60c80c4de8dfe098e02c7"),
-    Pin("sn76489-testrom/source/register.h", f"{TESTROM}/source/register.h", "a3e80842de9368eee62946817ef4b720af3096ab3f2529028f001466919f0d65"),
+    Pin(
+        "sn76489-testrom/LICENSE.txt",
+        f"{TESTROM}/LICENSE.txt",
+        "e2a17aabbc383691ebb2da310ac180b1fded360df214a3b543d5112cd474637f",
+    ),
+    Pin(
+        "sn76489-testrom/README.md",
+        f"{TESTROM}/README.md",
+        "1fe5b1c0f91374fc4663dfea4531a4f5e40d62b8b639bbc704af8e70ca1bc1bc",
+    ),
+    Pin(
+        "sn76489-testrom/source/main.c",
+        f"{TESTROM}/source/main.c",
+        "d9ac476785b81a92ba5dfa5661790135242dc5d2fc0caa7fe5ce8bab5da7ff97",
+    ),
+    Pin(
+        "sn76489-testrom/source/register.c",
+        f"{TESTROM}/source/register.c",
+        "a5d2c6d15aebdc50ab92df3b5e13c95c506d3290a1f60c80c4de8dfe098e02c7",
+    ),
+    Pin(
+        "sn76489-testrom/source/register.h",
+        f"{TESTROM}/source/register.h",
+        "a3e80842de9368eee62946817ef4b720af3096ab3f2529028f001466919f0d65",
+    ),
+    # Nuke.YKT, Nuked-PSG, GPL-2.0-or-later: a closed-box detector (rule 8).
+    # RUN ONLY. ympsg.c must not be opened; the harness uses ympsg.h alone.
+    Pin(
+        "nuked-psg/LICENSE",
+        f"{NUKED_PSG}/LICENSE",
+        "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    ),
+    Pin(
+        "nuked-psg/README.md",
+        f"{NUKED_PSG}/README.md",
+        "75c64a34e7328d79ccf9ae47f64a36a0be2465e8227584a4ff341512f0bbf4ab",
+    ),
+    Pin(
+        "nuked-psg/ympsg.h",
+        f"{NUKED_PSG}/ympsg.h",
+        "3179e98bfdc02f0bb16f6ee678d6b796412525ac9a25f9114f63b4c3c0445082",
+    ),
+    Pin(
+        "nuked-psg/ympsg.c",
+        f"{NUKED_PSG}/ympsg.c",
+        "3a28b826ebf76a11ba9d97bba91f85f5bd7e6ec5e0f149f053dfc5974cb630b2",
+    ),
     # gchiasso, "76489A-analysis": an annotated die photograph. The repository
     # has no licence file; the image itself says "(CC BY-NC) 2015, 2017 gac,
     # photo: digshadow". Non-commercial: whether it may be studied is an open
     # decision (docs/handoff-brief.md, D2). It is fetched only with --large.
-    Pin("die-76489a/README.md", f"{DIE}/README.md", "2693d73050de3b5359afa7de75b4fa8700de45b2b4389503e6211a45da655cc6"),
-    Pin("die-76489a/76489_r1_big.jpg", f"{DIE}/76489_r1_big.jpg", "d47a1193f716d14893fa896610ff53561abfb82ccb78b5226ebf43ebad60fae2", large=True),
+    Pin(
+        "die-76489a/README.md",
+        f"{DIE}/README.md",
+        "2693d73050de3b5359afa7de75b4fa8700de45b2b4389503e6211a45da655cc6",
+    ),
+    Pin(
+        "die-76489a/76489_r1_big.jpg",
+        f"{DIE}/76489_r1_big.jpg",
+        "d47a1193f716d14893fa896610ff53561abfb82ccb78b5226ebf43ebad60fae2",
+        large=True,
+    ),
 )
 
 #: Files read in place from the sibling repositories: (path, sha256). They are
