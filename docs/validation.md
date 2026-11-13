@@ -203,3 +203,181 @@ one traced to a numbered unknown.
   sound card, and a closed-box model's answer to them is only that model's opinion.
 - The discrete chip has one capture, from a BBC Micro. Nothing here is measured on
   an SG-1000 or SC-3000.
+
+---
+
+# What was run (2026-11-12, the first build)
+
+Everything above is the plan as Phase 0 wrote it. This is what the build did, on
+PyPy 3.11, and what each run showed. Nothing here was run on CPython.
+
+## Rungs 0 to 3: `python -m pytest -q`, 233 passed
+
+| Rung | File | Tests | Faults it notices, of 22 |
+|---|---|---|---|
+| 0 | `tests/test_contract.py` | 26 | 5 |
+| 1 | `tests/test_capture.py` | 4 | 5 |
+| 2 | `tests/test_manuals.py` | 126 | 13 |
+| 3 | `tests/test_community.py` | 41 | 13 |
+| provisional and chosen behaviours | `tests/test_provisional.py` | 36 | 16 |
+
+`validation/faults.py` makes 22 copies of the package, each with one thing broken,
+and runs the suite against each. All 22 are noticed by at least one file. Four are
+noticed only by `test_provisional.py`: the discrete chip's tone value 0, the
+register latched at power-on, a new tone value restarting the count, and the test
+override being ignored. That is as it should be: no document above tier 5 speaks
+to those, so no rung can judge them.
+
+### Rung 1, as found
+
+`SN76489AN` white noise, from a noise write, for 32,767 shifts: **32,767 of 32,767
+bits equal Kortink's capture**, with two things the capture cannot fix and the
+test therefore states rather than proves:
+
+- **Polarity**: the capture is the inverse of the model's bit, as Kortink's own
+  rule says ("the inverse of new_value[0]").
+- **Rotation**: the model's first bit after the write's first shift falls at
+  index 20,863 of the capture, counting from 0. Kortink gives the skew as 20,862.
+
+The other polarity matches at no rotation. The comparison runs in two forms: by
+the capture's SHA-256 (always) and bit for bit against the file (when fetched).
+The wiki's two files (S8) were checked as well: the one labelled "Sega VDP" is the
+model's discrete sequence rotated by one place, the other the same inverted and
+rotated.
+
+### Rung 2, one finding
+
+**The Game Gear manual's note table was computed from 3,579,550 Hz**, not from the
+3.579545 MHz the manual states. With 3,579,550 the formula reproduces 50 of the 51
+printed values on rounding (the 51st, n = 170, is 658.0055 printed as 658.005);
+with 3,579,545 only 17. The plan above said "to the three decimals printed", which
+cannot hold at the stated clock. The test checks what the model owes the manual,
+the division itself (a cycle of exactly 32n clocks, for all 51 rows), then that the
+frequency is within 0.004 Hz of print at the stated clock and within 0.00055 Hz at
+3,579,550. The 33 rows of the synchronous-noise table agree to three decimals at
+either clock.
+
+### The seed's tests
+
+| Seed test | Here | Standing |
+|---|---|---|
+| `test_white_noise_periods` | `test_capture.py` (32,767), `test_community.py` (57,337) | kept, split by judge |
+| `test_periodic_noise_is_the_register_width` | `test_manuals.py`, `test_community.py` | kept, read off the output |
+| `test_discrete_noise_matches_the_wikis_bit_pattern` | `test_capture.py` | kept as a cross-check; **corrected** by one place of rotation, because this core gives the stage at the output end after the shift (spec 6.2.5, 6.4.3) where the seed gave the bit shifted out. Its judge is now Kortink's file |
+| `test_tone_latch_then_data_byte` | `test_manuals.py` | kept |
+| `test_data_byte_after_a_volume_latch_sets_the_volume` | `test_community.py` | kept |
+| `test_data_byte_after_a_noise_latch_is_not_ignored` | `test_community.py` | kept |
+| `test_power_up_is_silent_with_zeroed_registers` | `test_community.py` | kept for Sega's parts; the discrete chip now powers on sounding (spec 10.4) |
+| `test_volume_table_is_two_decibels_per_step_and_fifteen_is_silent` | `test_manuals.py` | kept |
+| `test_tone_register_0x0fe_is_440_hz` | `test_manuals.py` | kept, widened to the manual's 51 rows |
+| `test_tone_register_zero_or_one_holds_the_output_high` | `test_manuals.py` (value 1), `test_provisional.py` (value 0) | **corrected**: value 1 is a square wave (spec 5.5, Sega's manual); value 0 behaves as 1 on Sega's parts (D3) and is 1,024 on the discrete chip (D4) |
+| `test_noise_rate_three_follows_tone_two` | `test_manuals.py` | rate kept; **corrected** to the third tone's output as the clock (spec 6.1.4), not a counter of its own |
+| `test_stereo_register_only_exists_on_the_game_gear` | `test_manuals.py` | kept |
+| `test_game_gear_stereo_routes_each_channel` | `test_manuals.py` | kept, widened to all eight bits; levels are now 0.0 to 4.0 |
+| `test_one_second_gives_the_sample_rate` | `test_contract.py` | **replaced**: the core gives one level per 16 clocks and the boards resample (spec 4.3) |
+| `test_samples_write_as_a_stereo_wav` | none | **dropped**: it tested sms-python's WAV writer, not the chip |
+
+## Rung 4: not run
+
+No recording of a Sega console exists here. Decision D8 is deferred: the owner's
+Genesis has a broken controller port. The probe table above stands as written.
+
+## Rung 5: Nuked-PSG as a closed box
+
+`python validation/closed_box.py --sweeps` (about 30 seconds). Nuked-PSG at commit
+`d15a168`, GPL-2.0-or-later, "Yamaha YM7101 PSG emulator" by its README. It is
+compared with `YM7101_PSG` only. **Its source was not read.** The harness was
+written from the declarations in `ympsg.h`. That header also declares the model's
+state structure, so the names of its fields were seen; the harness does not use
+them and no part of the core was shaped by them. When comparisons failed, the
+answers below were found by feeding the model more streams and looking at its
+output. Every statement about "the model" here is an observation of its output.
+
+Normalisations, all measured from the output: one `YMPSG_Clock` call is one input
+clock; the model is run 7 clocks before each stream so that its tone edges fall on
+the core's tick boundaries (it also ignores writes in its first 5 clocks, and one
+of two writes with no clock between them); the model's sixteen levels are given to
+the core as its volume table so that waveforms can be compared.
+
+**51 streams. 19 are identical at every tick.** 24 more are identical once three
+timing behaviours are applied to the core (`validation/as_observed.py`, a stand-in
+used only for this measurement). 8 are left over: the four test-override streams,
+and four random streams that contain one transition the stand-in does not follow.
+
+### Where the core and the model agree
+
+All of these at every tick of their streams:
+
+- Silent at power-on, nothing written (4,000 ticks).
+- A data byte as the first write goes to the first tone value: the model agrees
+  with `power_on_latch = 0` (D6, U14), against MAME's register 3.
+- Tone values 0, 1, 2, 3, 4 and $3FF. **Value 0 behaves as value 1, toggling every
+  tick**: the model agrees with D3 (U1), against Maxim's constant +1.
+- Every attenuation on each tone channel (as waveform; the levels differ, below).
+- Noise controls 000, 001, 010, 100, 101, 110 for 30,000 ticks each: the fixed
+  rates, 16 stages, the white-noise sequence of taps 0 and 3, periodic noise, and
+  the set bit reaching the output 15 shifts after a noise write (C5: a plain
+  register). This is agreement with a model whose author may have used the same
+  community account; it is not a capture of a console.
+- Data bytes to an attenuation register.
+- The starting phase of the tone flip-flops and of the noise divider, **after the
+  core's starting state was changed to the seed's** (flip-flops set) on seeing that
+  the first comparison was inverted. It is a choice with no source (U10), and the
+  claim is only that the two start alike.
+
+### Where they differ
+
+| | Difference | Size | Do the documents explain it? |
+|---|---|---|---|
+| 1 | **Volume curve.** The model's levels for attenuations 0 to 15 are 1, 0.772, 0.622, 0.485, 0.382, 0.290, 0.229, 0.174, 0.132, 0.096, 0.072, 0.051, 0.034, 0.019, 0.009, 0: steps that grow from 2.2 dB to 6.5 dB, 40.9 dB down at step 14 where the ideal curve is 28 dB down | up to 13 dB at the quiet end | No. Sega's manuals print 2 dB steps; S12 says the Mega Drive shows "the proper 2dB step gapping", without numbers. Open: U4. The core keeps the ideal table (D11) and the model's numbers are not shipped |
+| 2 | **A tone value governs the half-cycle in progress** in the model: the half-cycle ends when the ticks it has lasted reach the value in force, at once if they already have. The core finishes the half-cycle on the old value | Rewriting 47 to 33 at 36 ticks in: the half-cycle lasts 47 ticks in the core, 37 in the model. 33 to 47: 33 against 47 | No. Maxim's wording is a down counter reloaded at zero (spec 5.1, 5.4), and so is TI's for its own chip. No source tests it. Open: U11 |
+| 3 | **A write to a tone value or to the noise control reaches the model's generators one tick later** than the core applies it. After a noise write the model's output keeps its old bit for one more tick, and a shift on that tick is lost to the restart | one tick (16 clocks) | No source speaks to it. Open: U7, U9 |
+| 4 | **At noise rate 3 the model shifts one tick after the third tone rises**; the core shifts on the tick it rises. Both shift on the rising edge, so the core's choice for U6 agrees | one tick | No. The manuals say the tone's output is the clock, not when within a tick. Open: U6 |
+| 5 | The fixed-rate noise divider behaves as in difference 2 when the rate changes | up to one divider period | As 2 |
+| 6 | **Leaving noise rate 3 for a fixed rate**: the model's first shifts afterwards fall at a different phase from the core's and from the stand-in's. Ten accounts of what the divider does during rate 3 were tried against the output; none fitted more than half of 60 trials | within one divider period, once per transition | Not characterised. The core's own rule here (the divider stands still during rate 3) is a choice. Open |
+| 7 | **Test override.** With bit 9 of its test input set the model's output is a held level: the chosen channel's volume level minus 3.177 (in units where one channel at full volume is 1.0). The core gives four times the chosen channel's level. Both are constant, follow the chosen channel's attenuation and ignore the square waves; bits 11-10 choose the channel in both, and no other bit of the 16 changes the model's output | a factor of four in the size of the level steps, and an offset | Partly. Plutiedev's paragraph gives the bits and "replaced with the volume level of one of them"; it does not say whether one level or four are heard. Open: U15. The core keeps the literal reading (D7) |
+| 8 | **Sub-tick write timing.** Over 64 consecutive clocks: an attenuation write in the last clock of the core's tick, or a noise write in its last five, can count for the tick after in the model. Tone writes showed no such window | under one tick | No source. Open: U9 |
+
+Differences 2 to 5 together account for every tick of every stream outside the
+test bits and transition 6: the stand-in with those behaviours equals the model on
+43 streams, including four random streams of 400 writes each (about 75,000 ticks
+apiece).
+
+**The core was not changed to match the model** in any of these. Two things were
+taken from running it, both said above: the starting phase (a choice either way),
+and the confidence that D3 and D6 are at least not contradicted by it.
+
+## MAME's `sn76496` device: read, not run
+
+Two attempts to run `mame sg1000` headless with a hand-made cartridge of PSG
+writes stopped before emulation on a slot error ("Unknown slot option"), and the
+attempt was dropped: the device cannot be driven outside a machine without more
+work than a short run. Its source is BSD-3-Clause and was read (S19). From the
+source, the core differs from it in these ways:
+
+| | MAME | The core | Spec |
+|---|---|---|---|
+| Register latched at power-on, Sega parts | 3 | 0 | C8, U14 (D6) |
+| Noise rate 3 | a counter of its own, period twice the tone value | clocked by the third tone's output | C4 |
+| Noise bit after a noise write | keeps the old bit until the first shift | the register's last stage: 0 at once | U7 |
+| Discrete chip (its SN76489A), bit arrival after a noise write | two shifts later than a plain register | plain register | C5 |
+| Discrete chip at power-on, noise | shifts every tick until the register is written | rate 0 | U13 |
+| Starting flip-flops | clear, rising on the first tick | set, falling on the first tick | U10 |
+| Polarity | negated for Sega's parts | unsigned levels | C7, U5 |
+
+It agrees with the core on the write protocol, tone values 0 and 1 on Sega's
+parts, 1,024 on TI's, the taps and lengths, the reset on every noise write, a new
+tone value waiting for the next reload, the 2 dB table, the stereo bits and the
+32-clock READY time.
+
+## Rung 6: not run
+
+Board-level comparison is the boards' job, after adoption.
+
+## What can be claimed after this build
+
+Exactly the sentence the hand-off allowed: the core does what the manufacturers'
+manuals and SMS Power's research say, and its discrete-chip noise matches one
+capture from a BBC Micro. In addition, as observations and not as proof: a
+closed-box model of the Mega Drive's part agrees with it on steady tones and
+fixed-rate noise and differs in the eight ways listed.

@@ -27,6 +27,10 @@ psg.stereo                    # the stereo register, readable by tests
   The boards resample from there.
 - megadrive-python also calls `psg.write_test(...)` for the YM7101's test bits.
   Whether a new core has a source for those is a Phase 0 question.
+  **Answered by the build (decision D7):** `write_test(value)` exists only on
+  `YM7101_PSG`; on the other variants the call raises `AttributeError`. `value`
+  is the VDP's debug register 0 as written, of which the PSG reads bits 11-9.
+  It is provisional and untested (spec section 11).
 - The variants differ in data: the noise shift register's width and taps, the
   volume curve, stereo, the power-on state. What each field is and where its
   value comes from is the spec's job.
@@ -37,3 +41,22 @@ psg.stereo                    # the stereo register, readable by tests
 Known open questions carried over, each needing a source: the discrete chip's
 tone register 0 (a period of 1 or of 1024), and the Sega PSG's noise sequence
 (sms-python `docs/undocumented-behavior.md`, open items 3 and 6).
+
+## Added by the build (2026-11-12)
+
+Nothing above changed shape. Three things a board may use and need not:
+
+- `SN76489(variant, silent_start=True)` and `psg.reset(silent_start=True)`: start
+  every channel at attenuation 15. The discrete chip is not reset at power-on and
+  otherwise starts sounding, as the hardware did (decision D5).
+- `variant.volume_table`: sixteen amplitudes, the ideal 2 dB curve by default. A
+  console's measured curve is passed as data:
+  `dataclasses.replace(SEGA_VDP_PSG, volume_table=...)` (decision D11).
+- `variant.ready_clocks`: 32 on the discrete chip, 0 on Sega's parts. The core
+  does nothing with it; an SC-3000 board that stalls the Z80 on READY reads it.
+
+State a save-state walker will meet on an instance: `tone`, `noise`, `volume`,
+`stereo`, `latched`, `counters`, `outputs`, `noise_counter`, `noise_input`,
+`lfsr`, `test`, `clock_remainder` (ints and lists of ints), `samples` (a list of
+`(left, right)` tuples, empty after `take_samples()`), and `variant` (frozen
+configuration).

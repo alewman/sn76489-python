@@ -443,3 +443,55 @@ These are choices the seed makes silently; each needs a label or a source.
 - `test_discrete_noise_matches_the_wikis_bit_pattern` is sound and worth keeping: it
   already says the "Sega VDP" file is the 15-bit sequence. Its better anchor is now
   S9's own capture, which names its machine.
+
+## 15. What the first build took (2026-11-12)
+
+Added by the build session. Sections 1 to 14 stand as Phase 0 wrote them; this
+records what the code does wherever they left a question, and what was learned.
+"Provisional" means the hand-off's decision (D numbers) was taken, the value is
+data on `PSGVariant`, and no source above tier 5 settles it.
+
+| | Question | What the code does | Standing |
+|---|---|---|---|
+| U1, C2 | Tone value 0 on Sega's parts | the same as value 1 (`tone_zero_period = 1`) | **provisional** (D3) |
+| U2, C3 | Tone value 0 on the discrete chip | a period of 1,024 (`tone_zero_period = 1024`) | **provisional** (D4) |
+| U13 | The discrete chip at power-on | attenuations 0, tone values 0, noise control 0; a board may pass `silent_start` | **provisional** (D5) |
+| U14, C8 | Register latched at power-on | tone 0 (`power_on_latch = 0`) | **provisional** (D6) |
+| U15 | The Mega Drive's test bits | with bit 9 set, four times the chosen channel's level, held; the generators run on underneath | **provisional**, untested (D7) |
+| U8 | A data byte to attenuation or noise on the discrete chip | it writes, as on Sega's (`data_byte_reaches_all_registers`) | **provisional** |
+| U4 | Volume curve | the ideal 2 dB table; a board may pass another (`volume_table`) | documented nominal curve (D11) |
+| U5, C7 | Polarity | unsigned levels, "bit set" the higher | choice |
+| U6 | Edge at noise rate 3 | the third tone's output rising (`noise_shift_level = 1`) | choice |
+| U7, C5 | After a noise write | a plain register (14 or 15 shifts to the first pulse); the output is the register's last stage, so 0 at once; the rate divider is not restarted | choice |
+| U9 | A write within the tick | it takes effect at the next tick boundary | choice |
+| U10 | Starting state | counters 0, tone flip-flops set (they fall on the first tick), noise divider about to turn over, shift register as after a noise write | choice (the seed's) |
+| U11 | A new tone value | waits for the next reload | choice following S6's wording |
+| none | The fixed-rate noise divider while rate 3 is chosen | stands still, and resumes where it stopped | choice: no source mentions it |
+| U12 | The Mega Drive's registers at power-on | as Sega's other parts: silent | unsettled, taken from S6 and S19 |
+
+Findings of the build, with their evidence in [validation.md](validation.md):
+
+1. **6.2.5 and 6.4.3 read together.** The noise channel's bit is the stage at the
+   output end of the register after each shift (S6's code, S9's rule). That is what
+   gives 14 and 15 shifts in 6.4.3. The seed gave the bit shifted *out*, one shift
+   later; section 14 lists the seed as agreeing here, and in that one detail it
+   does not.
+2. **S4's note table (psg-6) was computed from 3,579,550 Hz.** The manual states
+   3.579545 MHz. The division ratios are unaffected.
+3. **Kortink's capture (S9)** is matched bit for bit by the discrete variant,
+   inverted, at rotation 20,863.
+4. **The live SMS Power page (D13)** was fetched on 2026-11-12 and its source is
+   byte-identical to the snapshot S6 (SHA-256 `59c0015b...`).
+5. **A closed-box detector for the Mega Drive's part** (Nuked-PSG, run and not
+   read) gives opinions on several unknowns. They are a model's opinions, tier 5,
+   and change nothing above:
+   - U1: value 0 behaves as value 1 (as D3).
+   - U14: tone 0 is latched at power-on (as D6).
+   - U3: 16 stages, taps 0 and 3 (as S6).
+   - C5, U7: a plain register's 15 shifts; but the restart lands one tick after
+     the write, and the output keeps its old bit for that tick.
+   - U6: the rising edge, one tick later than the core.
+   - U11: a new tone value governs the half-cycle in progress (against S6's
+     wording and the core).
+   - U4: a curve steeper than 2 dB a step.
+   - U15: one level, not four, with an offset.
