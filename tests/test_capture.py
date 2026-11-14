@@ -14,6 +14,7 @@ alignment after a noise write (U7): both are stated below as found, not proved.
 
 from __future__ import annotations
 
+import os
 import zipfile
 from pathlib import Path
 
@@ -32,7 +33,12 @@ CAPTURE_SHA256 = "ae43bc97f5c6d9524c56d7f1e8925242d6ac8a0bd40b33052c8eadd68bcbd6
 #: counted. FOUND by search against the capture, not predicted.
 ROTATION = 20_863
 
-SMS_ATTACH = Path("/data/emu/sms-python/reference/smspower-attach")
+#: sms-python's checkout, beside this one unless SMS_PYTHON_DIR says otherwise. Its
+#: git-ignored reference/ holds SMS Power's attachments; absent, the test skips.
+SMS_PYTHON = Path(
+    os.environ.get("SMS_PYTHON_DIR", Path(__file__).resolve().parents[2] / "sms-python")
+)
+SMS_ATTACH = SMS_PYTHON / "reference" / "smspower-attach"
 
 
 def model_sequence() -> bytes:

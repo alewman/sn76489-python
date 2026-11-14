@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import socket
 import sys
 import urllib.request
@@ -202,8 +203,8 @@ PINS: tuple[Pin, ...] = (
     ),
     # gchiasso, "76489A-analysis": an annotated die photograph. The repository
     # has no licence file; the image itself says "(CC BY-NC) 2015, 2017 gac,
-    # photo: digshadow". Non-commercial: whether it may be studied is an open
-    # decision (docs/handoff-brief.md, D2). It is fetched only with --large.
+    # photo: digshadow". Non-commercial, so it is not studied (decision D2 in
+    # docs/provenance.md). It is fetched only with --large.
     Pin(
         "die-76489a/README.md",
         f"{DIE}/README.md",
@@ -217,83 +218,98 @@ PINS: tuple[Pin, ...] = (
     ),
 )
 
-#: Files read in place from the sibling repositories: (path, sha256). They are
-#: not copied here. ``--local`` checks that they are still the bytes that were read.
+#: Files read in place from the sibling repositories: (path, sha256), the path
+#: starting with the repository's name. They are not copied here. ``--local``
+#: checks that they are still the bytes that were read. Each sibling checkout is
+#: looked for beside this one unless an environment variable names it.
+SIBLINGS: dict[str, Path] = {
+    "sms-python": Path(os.environ.get("SMS_PYTHON_DIR", ROOT.parent / "sms-python")),
+    "megadrive-python": Path(
+        os.environ.get("MEGADRIVE_PYTHON_DIR", ROOT.parent / "megadrive-python")
+    ),
+}
+
+
+def local_path(name: str) -> Path:
+    repository, _, rest = name.partition("/")
+    return SIBLINGS[repository] / rest
+
+
 LOCAL: tuple[tuple[str, str], ...] = (
     (
-        "/data/emu/sms-python/reference/smspower-wiki/SN76489.pmwiki",
+        "sms-python/reference/smspower-wiki/SN76489.pmwiki",
         "59c0015be73a7a7be112b3c3e19024113cab02886b82a5d6390c62afd3f28e4f",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-wiki/GameGearStereo.pmwiki",
+        "sms-python/reference/smspower-wiki/GameGearStereo.pmwiki",
         "31e0bcc892c89e30e1f1dc6cd03e203ac4863eef58b4d19a36d278b165f6ddec",
     ),
     (
-        "/data/emu/sms-python/reference/manuals/TI_SN76489_datasheet_console5.pdf",
+        "sms-python/reference/manuals/TI_SN76489_datasheet_console5.pdf",
         "ad2b99beee0f4f7979828c4f3d9f2bf013deac39fa6263309875232e78a99f91",
     ),
     (
-        "/data/emu/sms-python/reference/manuals/TI_SN76489AN_application_manual.pdf",
+        "sms-python/reference/manuals/TI_SN76489AN_application_manual.pdf",
         "4e0e11a4b9843c9cb9a2e6de7a2c4e696eba96ba1b425e3f1d402c25ec7ea801",
     ),
     (
-        "/data/emu/sms-python/reference/smspower/SN76489-20030421.txt",
+        "sms-python/reference/smspower/SN76489-20030421.txt",
         "f7713973198fd2fcda5f296c8140acd8ef7431adcb66d0274f655bb9a8e55aa8",
     ),
     (
-        "/data/emu/sms-python/reference/smspower/sc3000h-20040729.txt",
+        "sms-python/reference/smspower/sc3000h-20040729.txt",
         "f9f3b4dab18f4f625470c18f720c13dddd6b448062b86f4010cc5cb5dc849944",
     ),
     (
-        "/data/emu/sms-python/reference/smspower/msvdp-20021112.txt",
+        "sms-python/reference/smspower/msvdp-20021112.txt",
         "dc16f8e687b8b137d9f7d457659135ebb7b21e6e7874250fac0719dd1eb6207c",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-forum/17121-HelpSoundDifferenceInMasterSystemVDPRevisions.txt",
+        "sms-python/reference/smspower-forum/17121-HelpSoundDifferenceInMasterSystemVDPRevisions.txt",
         "ee38c8c7021a63b61487188d2d9cf8844fe117698ec958c8b4a718e34b476140",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-forum/topic-20066.txt",
+        "sms-python/reference/smspower-forum/topic-20066.txt",
         "27205482c3d9e3bb8621474641dae2f83b8304b1404085c7383ae7747548e3c6",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-attach/SegaVDPWhiteNoise.zip",
+        "sms-python/reference/smspower-attach/SegaVDPWhiteNoise.zip",
         "e49b1a3c26cb51a76c009adb3e713bc375f5e5f9c569104fd5eb99a3c705e576",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-attach/SN76489WhiteNoise.zip",
+        "sms-python/reference/smspower-attach/SN76489WhiteNoise.zip",
         "dfb670d472471f7e3d20969cc07574af6ca4f2af7517391e786ea3022dd9177d",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-attach/sms-officialdocs-txt-bmp.zip",
+        "sms-python/reference/smspower-attach/sms-officialdocs-txt-bmp.zip",
         "84234b2a4849988f6e36a3fe80e116af6255fac595c90fbc4b7f9828a0a19f39",
     ),
     (
-        "/data/emu/sms-python/reference/smspower-attach/gg-officialdocs-png.zip",
+        "sms-python/reference/smspower-attach/gg-officialdocs-png.zip",
         "e616ff32ba6a17621eeeca8ec5e1ed62fdfa0d5a06853a73a3820fc98afce1dc",
     ),
     (
-        "/data/emu/sms-python/reference/src/mame/src/devices/sound/sn76496.cpp",
+        "sms-python/reference/src/mame/src/devices/sound/sn76496.cpp",
         "eb4db2fa887fecc07aa1c8f890446966cbd5ca74040d02b21f9dabb3dcaee6d5",
     ),
     (
-        "/data/emu/sms-python/reference/src/mame/src/devices/sound/sn76496.h",
+        "sms-python/reference/src/mame/src/devices/sound/sn76496.h",
         "e9af1f7718d6cc7732ad8fd3d5dd54782cc52cad22b7be93e95cee5490a3dca3",
     ),
     (
-        "/data/emu/sms-python/tests/test_roms/smspower/SN76489TestRom-SMS-1.00.zip",
+        "sms-python/tests/test_roms/smspower/SN76489TestRom-SMS-1.00.zip",
         "7b92df368b417b2834f5c1cff2f4eb769cdb05d6044fbdb5e052409520eced3b",
     ),
     (
-        "/data/emu/sms-python/tests/test_roms/smspower/SN76489TestRom-GG-1.00.zip",
+        "sms-python/tests/test_roms/smspower/SN76489TestRom-GG-1.00.zip",
         "ffac96623c60d9a410767c8b47f4d2c8e53cb47facecf5ff75567e4034a8b9f8",
     ),
     (
-        "/data/emu/sms-python/tests/test_roms/smspower/SN76489TestRom-SG-1.00.zip",
+        "sms-python/tests/test_roms/smspower/SN76489TestRom-SG-1.00.zip",
         "35f103ec7063657b9dd71b1339cafcabd480f8f035b65829c28a247b21898fdb",
     ),
     (
-        "/data/emu/megadrive-python/reference/manuals/GenesisTechnicalOverview.pdf",
+        "megadrive-python/reference/manuals/GenesisTechnicalOverview.pdf",
         "2a34c6b54bd9f4da170c7329c0f8d83bb266f7324d01dc3ba234cb273cae9a9e",
     ),
 )
@@ -366,7 +382,7 @@ def main() -> int:
 
     if args.local:
         for name, expected in LOCAL:
-            path = Path(name)
+            path = local_path(name)
             if not path.exists():
                 print(f"MISSING  {name}")
                 missing += 1
