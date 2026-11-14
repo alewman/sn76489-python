@@ -101,10 +101,10 @@ This is the rung that would turn most of the unknowns into measurements. It is
 empty today. Nothing in hand is a recording of any Sega PSG.
 
 What exists: S13 and S23 are test ROMs made for exactly this comparison, but they
-show no verdict and nobody's recording of them is in hand. An early Genesis with
-a flash cartridge is available for probes; its PSG is the `YM7101_PSG` variant, and by S6's
-account its noise matches the Master System's. No Master System, Game Gear or
-SG-1000 is available.
+show no verdict and nobody's recording of them is in hand. A recording from a
+Mega Drive or Genesis would settle the `YM7101_PSG` variant, and by S6's account its
+noise matches the Master System's; recordings from a Master System, Game Gear or
+SG-1000 would settle theirs.
 
 The proposed method is Kortink's (S9), which needs only a line input: play the thing
 under test with a second channel as a visible clock, record, threshold, and read the
