@@ -20,14 +20,14 @@ TI chip of the SG-1000 and SC-3000), `SEGA_VDP_PSG` (Mark III, Master System),
 `GAME_GEAR_PSG` (with the stereo register) and `YM7101_PSG` (Mega Drive, with
 `write_test`). [docs/api.md](docs/api.md) is the whole surface.
 
-## Status (2026-11-12)
+## Status
 
-**A restart, built from documents.** An earlier core under this name was a
-translation of a GPL model and was withdrawn; [docs/restart.md](docs/restart.md)
-has the rules this one is written under. The code is written from
-[docs/spec.md](docs/spec.md), which is written from the sources listed in
-[docs/phase0.md](docs/phase0.md). Every rule in the code names its spec section,
-or says CHOICE or PROVISIONAL.
+**Built from documents.** The code is written from [docs/spec.md](docs/spec.md),
+which is written from the sources listed in [docs/phase0.md](docs/phase0.md), under
+the rules in [docs/restart.md](docs/restart.md). Every rule in the code names its
+spec section, or says CHOICE or PROVISIONAL. [docs/provenance.md](docs/provenance.md)
+says where each kind of fact came from and records the decisions taken where no
+source settles a question.
 
 What it supports, and no more: *the core does what Texas Instruments' and Sega's
 manuals and SMS Power's research say, and its discrete-chip noise matches one
@@ -40,7 +40,7 @@ what was run and what it showed.
 - `validation/faults.py` breaks the core in 22 ways; every fault is noticed. By
   rung: the contract tests notice 5, Kortink's capture 5, the manuals 13, the
   community documents 13, the provisional tests 16.
-- Not on PyPI. Not adopted by a board yet.
+- Used by sms-python and megadrive-python. Not on PyPI.
 
 ## What is known, and how
 
@@ -130,8 +130,7 @@ console settles it.
 ## Rung 4 is empty
 
 Rung 4 of the ladder is recordings from a real Sega console. **There are none.**
-The owner's early Genesis has a broken controller port, and no recordings will be
-made until it is repaired (decision D8). Until then every statement about Sega's
+No recordings have been made yet (decision D8). Until then every statement about Sega's
 parts rests on manuals that leave out the contested points and on community
 accounts whose captures are not public. docs/validation.md lists the nine probes
 that would settle most of the unknowns in an afternoon.
@@ -154,10 +153,18 @@ that would settle most of the unknowns in an afternoon.
 
 No code was ported from anywhere.
 
+## History
+
+This core was rebuilt in November 2026. Its predecessor followed a GPL-licensed
+model's source code too closely to be published under the MIT licence, and was
+withdrawn. This version is written from manufacturer documents and hardware
+measurements under the rules in [docs/restart.md](docs/restart.md); the model is
+only run, as a closed box, to find differences.
+
 ## Working on it
 
 ```sh
-~/.local/bin/pypy3.11 -m venv .venv-pypy
+pypy3.11 -m venv .venv-pypy
 .venv-pypy/bin/pip install -e ".[dev]"
 .venv-pypy/bin/python -m pytest -q
 .venv-pypy/bin/ruff check . && .venv-pypy/bin/ruff format --check .

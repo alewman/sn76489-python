@@ -1,4 +1,4 @@
-# Behaviour specification, first draft
+# Behaviour specification
 
 Written 2026-11-12 from the sources in [phase0.md](phase0.md), in this
 repository's own words. Source IDs (S1, S6, ...) are that document's. No statement
@@ -252,7 +252,7 @@ Genesis noise for me, it's the same bit pattern as SMS noise") and on S19.
 2. A 2 dB step is a voltage ratio of 10^(−0.1) = 0.7943. Relative amplitudes: 1,
    0.794, 0.631, 0.501, 0.398, 0.316, 0.251, 0.200, 0.158, 0.126, 0.100, 0.079,
    0.063, 0.050, 0.040, 0. (S6's printed integer table has 6568 at step 7 where the
-   rule gives 6538: a slip in the table.)
+   rule gives 6538: a misprint in the table.)
 3. TI allows each weight a tolerance: 1 to 3 dB for the 2 dB weight, 3 to 5, 7 to 9,
    15 to 17 (S1 and S2 electrical tables). The ideal table is therefore a nominal
    curve, not a measured one. **documented**.
@@ -386,13 +386,14 @@ change the board makes, not a PSG behaviour.
 | U14 | The register latched at power-on | C8 | A cartridge whose first write is a data byte, and a recording |
 | U15 | What the Mega Drive's test bits do to the waveform | S15 | A recording with the override on |
 
-Nearly all of these can be answered by recordings from one real console. See the
-hand-off's decision D8.
+Nearly all of these can be answered by recordings from one real console. See
+decision D8 in [provenance.md](provenance.md).
 
 ## 14. The seed against this specification
 
-`seed/psg.py` is the PSG sms-python carried before it adopted a core, written from S6
-and S1.
+The seed, `seed/psg.py`, is the PSG sms-python carried before it adopted a core
+(sms-python `db518bd`), written from S6 and S1. It lived in `seed/` during the first
+build and remains in this repository's history.
 
 ### Where the seed already agrees
 
@@ -446,10 +447,10 @@ These are choices the seed makes silently; each needs a label or a source.
 
 ## 15. What the first build took (2026-11-12)
 
-Added by the build session. Sections 1 to 14 stand as Phase 0 wrote them; this
+Added with the first build. Sections 1 to 14 stand as Phase 0 wrote them; this
 records what the code does wherever they left a question, and what was learned.
-"Provisional" means the hand-off's decision (D numbers) was taken, the value is
-data on `PSGVariant`, and no source above tier 5 settles it.
+"Provisional" means a decision (D numbers, [provenance.md](provenance.md)) was
+taken, the value is data on `PSGVariant`, and no source above tier 5 settles it.
 
 | | Question | What the code does | Standing |
 |---|---|---|---|

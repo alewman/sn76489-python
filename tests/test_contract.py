@@ -175,7 +175,7 @@ def test_stereo_is_readable():
 
 
 def test_write_test_exists_only_on_the_mega_drives_part():
-    # Decision D7 (handoff-brief.md), correcting api.md.
+    # Decision D7 (provenance.md), correcting api.md.
     mega_drive = SN76489(YM7101_PSG)
     mega_drive.write_test(0x0200)
     assert mega_drive.test == 1

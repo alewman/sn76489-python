@@ -1,9 +1,8 @@
 # What the boards need
 
-Read off the boards' own code (sms-python `board.py` and `audio.py`;
-megadrive-python `board.py`), not off the earlier core. A new core that offers
-this drops in without board changes; where a better shape is found, say so and
-change the boards with it.
+The surface the boards use, read off their own code (sms-python `board.py` and
+`audio.py`; megadrive-python `board.py`) before the core was built. Both boards use
+this core through it.
 
 ```python
 from sn76489_python import (
@@ -25,12 +24,11 @@ psg.stereo                    # the stereo register, readable by tests
 - `take_samples()` gives one entry per `CLOCKS_PER_SAMPLE` input clocks, each a
   `(left, right)` pair of levels from 0.0 to 4.0 (four channels at full volume).
   The boards resample from there.
-- megadrive-python also calls `psg.write_test(...)` for the YM7101's test bits.
-  Whether a new core has a source for those is a Phase 0 question.
-  **Answered by the build (decision D7):** `write_test(value)` exists only on
-  `YM7101_PSG`; on the other variants the call raises `AttributeError`. `value`
-  is the VDP's debug register 0 as written, of which the PSG reads bits 11-9.
-  It is provisional and untested (spec section 11).
+- megadrive-python also calls `psg.write_test(value)` for the YM7101's test bits.
+  It exists only on `YM7101_PSG`; on the other variants the call raises
+  `AttributeError` (decision D7). `value` is the VDP's debug register 0 as
+  written, of which the PSG reads bits 11-9. It is provisional and untested (spec
+  section 11).
 - The variants differ in data: the noise shift register's width and taps, the
   volume curve, stereo, the power-on state. What each field is and where its
   value comes from is the spec's job.
@@ -38,13 +36,14 @@ psg.stereo                    # the stereo register, readable by tests
   attributes (numbers, lists, bytearrays); a frozen dataclass is taken for
   configuration.
 
-Known open questions carried over, each needing a source: the discrete chip's
-tone register 0 (a period of 1 or of 1024), and the Sega PSG's noise sequence
-(sms-python `docs/undocumented-behavior.md`, open items 3 and 6).
+Two open questions sms-python recorded before this core existed
+(`docs/undocumented-behavior.md`, open items 3 and 6) are spec.md's C3 (the
+discrete chip's tone value 0: provisional, decision D4) and U3 with C9 (the
+Sega PSG's noise sequence: no capture exists).
 
-## Added by the build (2026-11-12)
+## Optional
 
-Nothing above changed shape. Three things a board may use and need not:
+Three things a board may use and need not:
 
 - `SN76489(variant, silent_start=True)` and `psg.reset(silent_start=True)`: start
   every channel at attenuation 15. The discrete chip is not reset at power-on and

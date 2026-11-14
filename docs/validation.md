@@ -1,6 +1,7 @@
-# Validation ladder (proposed)
+# Validation ladder
 
-Written 2026-11-12 for the build that follows Phase 0. The rungs are ordered by how
+The plan was written on 2026-11-12, at the end of Phase 0 and before any code;
+what the first build ran, and what it showed, is the second half. The rungs are ordered by how
 far their judge can be trusted, the best first. A lower rung never overrules a
 higher one. Source IDs are [phase0.md](phase0.md)'s; C and U numbers are
 [spec.md](spec.md)'s.
@@ -84,9 +85,9 @@ prove**: anything the manuals leave out, which is most of what is contested.
 - Sega white noise: 16 stages, taps 0 and 3, reset to the top bit; period 57,337
   (S6's rule; the period is arithmetic on that rule, not a measurement).
 - Every noise write restarts the register, even an unchanged value (S6, S24).
-- The discrete chip is not silent at power-on (S10), in whatever form decision D5
-  takes.
-- The Mega Drive's test override (S15), in whatever form decision D7 takes.
+- The discrete chip is not silent at power-on (S10), in the form decision D5 gives
+  it.
+- The Mega Drive's test override (S15), in the form decision D7 gives it.
 
 **Proves**: agreement with the best public account of Sega's part. **Does not
 prove**: that account. Its captures are unpublished and its one published "Sega"
@@ -100,8 +101,8 @@ This is the rung that would turn most of the unknowns into measurements. It is
 empty today. Nothing in hand is a recording of any Sega PSG.
 
 What exists: S13 and S23 are test ROMs made for exactly this comparison, but they
-show no verdict and nobody's recording of them is in hand. The owner has an early
-Genesis with a flash cartridge; its PSG is the `YM7101_PSG` variant, and by S6's
+show no verdict and nobody's recording of them is in hand. An early Genesis with
+a flash cartridge is available for probes; its PSG is the `YM7101_PSG` variant, and by S6's
 account its noise matches the Master System's. No Master System, Game Gear or
 SG-1000 is available.
 
@@ -141,10 +142,10 @@ look and proves nothing by itself. Nothing is fetched or built in Phase 0.
 
 | Model | Licence | Variants it claims | May its source be read? |
 |---|---|---|---|
-| Nuked-PSG | GPL or LGPL (restart.md rule 1; confirm from its licence file when fetched) | The Mega Drive VDP's PSG | **No.** Run only |
+| Nuked-PSG | GPL-2.0-or-later (its licence file, read when fetched) | The Mega Drive VDP's PSG | **No.** Run only |
 | MAME `sn76496` device | BSD-3-Clause (S19, header read) | SN76489, SN76489A, Sega PSG, Game Gear PSG and others | Yes: it is permissive and was read in Phase 0 |
 | emu76489 | MIT (S20, licence read) | Sega's part | Yes; it follows S6 and MAME, so it is a weak, dependent witness |
-| emu-russia SEGAChips `PSG.v`, simulated | CC0-1.0 (S16) | The Mega Drive VDP's PSG, traced from the die | Waits on decision D1. It can be *run* under rule 8's conditions without being read |
+| emu-russia SEGAChips `PSG.v`, simulated | CC0-1.0 (S16) | The Mega Drive VDP's PSG, traced from the die | No. Decision D1: it may be *run* under rule 8's conditions, never read; it has not been run |
 | Gearsystem, BlastEm (their PSG parts) | GPL-3 as restart.md lists them | Sega's part | **No.** Run only, and only if the first three leave a question open |
 
 Genesis Plus GX is not proposed: restart.md rule 8 covers GPL and LGPL models, and
@@ -279,8 +280,8 @@ either clock.
 
 ## Rung 4: not run
 
-No recording of a Sega console exists here. Decision D8 is deferred: the owner's
-Genesis has a broken controller port. The probe table above stands as written.
+No recording of a Sega console exists here; decision D8 defers them. The probe
+table above stands as written.
 
 ## Rung 5: Nuked-PSG as a closed box
 
@@ -376,7 +377,7 @@ Board-level comparison is the boards' job, after adoption.
 
 ## What can be claimed after this build
 
-Exactly the sentence the hand-off allowed: the core does what the manufacturers'
+Exactly the sentence the plan allowed: the core does what the manufacturers'
 manuals and SMS Power's research say, and its discrete-chip noise matches one
 capture from a BBC Micro. In addition, as observations and not as proof: a
 closed-box model of the Mega Drive's part agrees with it on steady tones and
