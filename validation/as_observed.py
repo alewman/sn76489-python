@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """A stand-in that times things the way Nuked-PSG's OUTPUT was seen to: a measuring tool.
 
 This is not part of the core and nothing imports it but ``closed_box.py``. Its

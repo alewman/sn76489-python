@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Rung 5: Nuked-PSG run as a closed box beside the core (docs/validation.md).
 
 Nuked-PSG (Nuke.YKT, GPL-2.0-or-later) models the PSG inside the Mega Drive's VDP,

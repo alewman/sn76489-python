@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The SN76489 programmable sound generator and its Sega relatives.
 
 Written from documents (``docs/spec.md``), not from another program's source:

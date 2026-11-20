@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Can each rung fail? Break the core on purpose and see which tests notice.
 
 docs/validation.md: "Before a rung is called passed, break the model on purpose in
