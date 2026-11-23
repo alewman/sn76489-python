@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import math
+import os
 import random
 import struct
 import subprocess
@@ -53,6 +54,10 @@ from sn76489_python import CLOCKS_PER_SAMPLE, SN76489, YM7101_PSG
 MODEL = ROOT / "reference" / "nuked-psg"
 BUILD = ROOT / "validation" / "build"
 HARNESS = BUILD / "nuked_harness"
+#: The harness is linked with Nuked-PSG, so it is a GPL tool, kept outside this
+#: repository since 2026-11-22 (docs/provenance.md, "History"): SN76489_GPL_TOOLS names
+#: the folder that holds nuked_harness.c (emu-tools-gpl's tools/sn76489-python).
+GPL_TOOLS = os.environ.get("SN76489_GPL_TOOLS")
 
 #: Clocks the model is run before a stream starts (normalisation 2).
 PRE_ROLL = 7
@@ -70,7 +75,11 @@ Stream = tuple[list[Event], int]
 def build() -> None:
     """Compile the harness against the fetched model. Compiler messages are kept
     out of sight (-w, stderr to a file): they would quote the model's source."""
-    sources = [ROOT / "validation" / "nuked_harness.c", MODEL / "ympsg.c"]
+    if not GPL_TOOLS:
+        sys.exit(
+            "nuked_harness.c is a GPL tool kept outside this repository: set SN76489_GPL_TOOLS"
+        )
+    sources = [Path(GPL_TOOLS) / "nuked_harness.c", MODEL / "ympsg.c"]
     for source in sources:
         if not source.exists():
             sys.exit(f"{source} is missing: run scripts/fetch_references.py")

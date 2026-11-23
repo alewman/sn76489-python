@@ -109,7 +109,8 @@ console settles it.
 - **Nuked-PSG** (Nuke.YKT, GPL-2.0-or-later), a model of the Mega Drive's PSG, was
   **run as a closed box and its source was not read**. `scripts/fetch_references.py`
   fetches it at a pinned commit into the git-ignored `reference/`;
-  `validation/nuked_harness.c` drives it through the calls its public header
+  `nuked_harness.c` (a GPL tool kept outside this repository, found through
+  `SN76489_GPL_TOOLS`) drives it through the calls its public header
   declares; `validation/closed_box.py` compares its output with `YM7101_PSG` at
   every tick. Its header, licence and README were opened; `ympsg.c` was compiled
   and never opened, searched or quoted, including when comparisons failed. Nothing

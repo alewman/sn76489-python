@@ -78,3 +78,13 @@ and the tests.
 | One line of C from PicoDrive's copy of an old MAME `sn76496.c`, shown in the summary of a web search result | Nothing from it is in the code or the spec. It was not sought, and the file was not opened. |
 | One 1,400-pixel reduction of the annotated SN76489A die photograph, viewed to find its licence, which is written only on the image. At that size the block labels are legible (a noise row labelled Q0 to Q14 with an XOR cell, tone rows Q0 to Q9, dividers); no annotation text was read | Nothing from it is in the code or the spec. The register lengths rest on Kortink's capture (15 stages) and on Sega's manual and Maxim's page (16). |
 | The names of the fields of Nuked-PSG's state structure, which its public header declares alongside the calls the harness uses | The harness uses only the calls, and no part of the core was shaped by the field names (claims.md, C4). |
+
+## History
+
+On 2026-11-22 (the family's history clean-up, wave G) `validation/nuked_harness.c`
+left this repository and was removed from every commit with `git filter-repo`; every
+other change kept its commit. The harness is linked with Nuked-PSG (GPL-2.0-or-later),
+so by the family's rule of 2026-11-19 it is a GPL tool. It is kept with the family's
+other GPL tools (emu-tools-gpl, `tools/sn76489-python`), and `validation/closed_box.py`
+finds it through `SN76489_GPL_TOOLS`. Commit hashes cited from before that date refer to
+the old history, which is kept privately.
