@@ -100,8 +100,8 @@ before and after: `closed_box.py` gave byte-identical output.
 On 2026-11-24 (Aubrey: MIT repositories hold no Nuked model's source) the four
 Nuked-PSG pins left `scripts/fetch_references.py` (`LICENSE`, `README.md`, `ympsg.h`,
 `ympsg.c`); nothing here built from or ran from them after the harness moved. The copy
-fetched before was moved, unopened, out of `reference/` to
-`/data/backup/nuked-reference-sources-2026-11-24/` outside the repository, not deleted.
+fetched before was moved, unopened, out of `reference/`, aside
+and outside the repository, not deleted.
 The header, licence and README the claims cite stay pinned as
 <https://github.com/nukeykt/Nuked-PSG> at `d15a168c676f4669e23660be9225b34ad7c1764e`.
 Gated before and after: `fetch_references.py --verify`, the tests and
