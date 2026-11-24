@@ -107,8 +107,9 @@ console settles it.
 ## Reference models that were run, and how
 
 - **Nuked-PSG** (Nuke.YKT, GPL-2.0-or-later), a model of the Mega Drive's PSG, was
-  **run as a closed box and its source was not read**. `scripts/fetch_references.py`
-  fetches it at a pinned commit into the git-ignored `reference/`; the harness
+  **run as a closed box and its source was not read**. It is pinned as
+  nukeykt/Nuked-PSG at `d15a168` and not fetched into this repository (Aubrey,
+  2026-11-24); the harness
   (a GPL tool kept outside this repository: nuked-harness's `psg-stream`, built in
   emu-tools-gpl and run at `$EMU_TOOLS_GPL/tools/nuked/build/psg-stream`) drives it
   through the calls its public header

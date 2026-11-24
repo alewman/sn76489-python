@@ -19,11 +19,11 @@ What is deliberately NOT fetched (docs/phase0.md, "Sources not read"):
 the netlist, Verilog and Logisim files of emu-russia/SEGAChips VDP/PSG (decision
 D1: they may be run as a closed box, never read; not needed for the first build).
 
-Nuked-PSG (GPL-2.0-or-later) IS fetched, for the closed-box rung only, under
-restart.md rule 8. Since 2026-11-24 nothing here compiles against it: the harness is
-built in emu-tools-gpl (nuked-harness's psg-stream, under EMU_TOOLS_GPL) from that
-repository's own fetch at the same pin, and nothing else touches it. Only ympsg.h, LICENSE and README.md may be opened. ympsg.c is
-compiled and never opened, searched or quoted, including when a comparison fails.
+Nuked-PSG (GPL-2.0-or-later) is NOT fetched (Aubrey, 2026-11-24). It is the
+closed-box rung's detector (restart.md rule 8), built and run only in emu-tools-gpl
+(nuked-harness's psg-stream, under EMU_TOOLS_GPL). Its header, licence and README
+are cited as nukeykt/Nuked-PSG at d15a168c676f4669e23660be9225b34ad7c1764e
+(docs/provenance.md); ympsg.c is never opened, searched or quoted.
 """
 
 from __future__ import annotations
@@ -45,9 +45,6 @@ SEGACHIPS = "https://raw.githubusercontent.com/emu-russia/SEGAChips/1b378b45c8f0
 EMU76489 = "https://raw.githubusercontent.com/digital-sound-antiques/emu76489/c0fa097060e022db237163d79704025435042997"
 TESTROM = "https://raw.githubusercontent.com/JoppyFurr/SN76489-TestRom/7d2068dfc1713890844f47a0adc00a6561d07cf0"
 DIE = "https://raw.githubusercontent.com/gchiasso/76489A-analysis/c552112ad479aca30f93eef64d202bb875ca7f8e"
-NUKED_PSG = (
-    "https://raw.githubusercontent.com/nukeykt/Nuked-PSG/d15a168c676f4669e23660be9225b34ad7c1764e"
-)
 KORTINK = "https://www.zeridajh.org/articles/me_sn76489_sound_chip_details"
 
 
@@ -181,28 +178,8 @@ PINS: tuple[Pin, ...] = (
         f"{TESTROM}/source/register.h",
         "a3e80842de9368eee62946817ef4b720af3096ab3f2529028f001466919f0d65",
     ),
-    # Nuke.YKT, Nuked-PSG, GPL-2.0-or-later: a closed-box detector (rule 8).
-    # RUN ONLY. ympsg.c must not be opened; the harness uses ympsg.h alone.
-    Pin(
-        "nuked-psg/LICENSE",
-        f"{NUKED_PSG}/LICENSE",
-        "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
-    ),
-    Pin(
-        "nuked-psg/README.md",
-        f"{NUKED_PSG}/README.md",
-        "75c64a34e7328d79ccf9ae47f64a36a0be2465e8227584a4ff341512f0bbf4ab",
-    ),
-    Pin(
-        "nuked-psg/ympsg.h",
-        f"{NUKED_PSG}/ympsg.h",
-        "3179e98bfdc02f0bb16f6ee678d6b796412525ac9a25f9114f63b4c3c0445082",
-    ),
-    Pin(
-        "nuked-psg/ympsg.c",
-        f"{NUKED_PSG}/ympsg.c",
-        "3a28b826ebf76a11ba9d97bba91f85f5bd7e6ec5e0f149f053dfc5974cb630b2",
-    ),
+    # Nuked-PSG (rung 5's closed box) is not fetched since 2026-11-24 (Aubrey):
+    # it runs only in emu-tools-gpl. Pinned there at nukeykt/Nuked-PSG d15a168.
     # gchiasso, "76489A-analysis": an annotated die photograph. The repository
     # has no licence file; the image itself says "(CC BY-NC) 2015, 2017 gac,
     # photo: digshadow". Non-commercial, so it is not studied (decision D2 in

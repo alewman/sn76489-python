@@ -286,7 +286,10 @@ table above stands as written.
 ## Rung 5: Nuked-PSG as a closed box
 
 `python validation/closed_box.py --sweeps` (about 30 seconds). Nuked-PSG at commit
-`d15a168`, GPL-2.0-or-later, "Yamaha YM7101 PSG emulator" by its README. It is
+`d15a168` (<https://github.com/nukeykt/Nuked-PSG>,
+`d15a168c676f4669e23660be9225b34ad7c1764e`; not fetched into this repository since
+2026-11-24, Aubrey, and built only in emu-tools-gpl), GPL-2.0-or-later, "Yamaha YM7101
+PSG emulator" by its README. It is
 compared with `YM7101_PSG` only. **Its source was not read.** The harness was
 written from the declarations in `ympsg.h`. That header also declares the model's
 state structure, so the names of its fields were seen; the harness does not use

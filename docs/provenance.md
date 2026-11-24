@@ -95,5 +95,14 @@ same command line and records), built there by `tools/nuked/build.sh` with its o
 of Nuked-PSG at the same pin. `validation/closed_box.py` runs it at
 `$EMU_TOOLS_GPL/tools/nuked/build/psg-stream` (emu-tools/docs/contract.md, section 5) and
 stops with exit status 3 when the variable is unset or the harness is not built. Gated
-before and after: `closed_box.py` gave byte-identical output. `scripts/fetch_references.py`
-still fetches Nuked-PSG (its header is what the claims cite); nothing here builds from it.
+before and after: `closed_box.py` gave byte-identical output.
+
+On 2026-11-24 (Aubrey: MIT repositories hold no Nuked model's source) the four
+Nuked-PSG pins left `scripts/fetch_references.py` (`LICENSE`, `README.md`, `ympsg.h`,
+`ympsg.c`); nothing here built from or ran from them after the harness moved. The copy
+fetched before was moved, unopened, out of `reference/` to
+`/data/backup/nuked-reference-sources-2026-11-24/` outside the repository, not deleted.
+The header, licence and README the claims cite stay pinned as
+<https://github.com/nukeykt/Nuked-PSG> at `d15a168c676f4669e23660be9225b34ad7c1764e`.
+Gated before and after: `fetch_references.py --verify`, the tests and
+`closed_box.py --sweeps` gave the same results.
