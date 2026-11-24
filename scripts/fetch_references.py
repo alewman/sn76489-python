@@ -20,8 +20,9 @@ the netlist, Verilog and Logisim files of emu-russia/SEGAChips VDP/PSG (decision
 D1: they may be run as a closed box, never read; not needed for the first build).
 
 Nuked-PSG (GPL-2.0-or-later) IS fetched, for the closed-box rung only, under
-restart.md rule 8: nuked_harness.c (SN76489_GPL_TOOLS) is compiled against it and nothing
-else touches it. Only ympsg.h, LICENSE and README.md may be opened. ympsg.c is
+restart.md rule 8. Since 2026-11-24 nothing here compiles against it: the harness is
+built in emu-tools-gpl (nuked-harness's psg-stream, under EMU_TOOLS_GPL) from that
+repository's own fetch at the same pin, and nothing else touches it. Only ympsg.h, LICENSE and README.md may be opened. ympsg.c is
 compiled and never opened, searched or quoted, including when a comparison fails.
 """
 

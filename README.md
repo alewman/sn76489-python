@@ -108,9 +108,10 @@ console settles it.
 
 - **Nuked-PSG** (Nuke.YKT, GPL-2.0-or-later), a model of the Mega Drive's PSG, was
   **run as a closed box and its source was not read**. `scripts/fetch_references.py`
-  fetches it at a pinned commit into the git-ignored `reference/`;
-  `nuked_harness.c` (a GPL tool kept outside this repository, found through
-  `SN76489_GPL_TOOLS`) drives it through the calls its public header
+  fetches it at a pinned commit into the git-ignored `reference/`; the harness
+  (a GPL tool kept outside this repository: nuked-harness's `psg-stream`, built in
+  emu-tools-gpl and run at `$EMU_TOOLS_GPL/tools/nuked/build/psg-stream`) drives it
+  through the calls its public header
   declares; `validation/closed_box.py` compares its output with `YM7101_PSG` at
   every tick. Its header, licence and README were opened; `ympsg.c` was compiled
   and never opened, searched or quoted, including when comparisons failed. Nothing
@@ -171,7 +172,7 @@ pypy3.11 -m venv .venv-pypy
 .venv-pypy/bin/ruff check . && .venv-pypy/bin/ruff format --check .
 
 python scripts/fetch_references.py        # pinned references into reference/
-.venv-pypy/bin/python validation/closed_box.py --sweeps   # rung 5, about 30 s
+.venv-pypy/bin/python validation/closed_box.py --sweeps   # rung 5, about 30 s (EMU_TOOLS_GPL)
 .venv-pypy/bin/python validation/faults.py                # about 3 minutes
 ```
 

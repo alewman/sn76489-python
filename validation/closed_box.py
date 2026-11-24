@@ -5,10 +5,12 @@
 Nuked-PSG (Nuke.YKT, GPL-2.0-or-later) models the PSG inside the Mega Drive's VDP,
 so it is compared with ``YM7101_PSG`` and with nothing else. It is a DETECTOR: a
 difference says where to look and proves nothing about a console. Its source was
-not read (docs/restart.md rule 8). ``nuked_harness.c`` drives it through the calls
-its header declares; everything said about it below was learned from its output.
+not read (docs/restart.md rule 8). The harness (``nuked_harness.c``, now
+nuked-harness's ``psg-stream``, run at $EMU_TOOLS_GPL/tools/nuked/build/psg-stream)
+drives it through the calls its header declares; everything said about it below was
+learned from its output.
 
-    python validation/closed_box.py            build if needed, run every stream
+    python validation/closed_box.py            run every stream (EMU_TOOLS_GPL set)
     python validation/closed_box.py --list     name the streams
     python validation/closed_box.py NAME ...   run some
     python validation/closed_box.py --sweeps   the timing and test-bit tables as well
@@ -51,13 +53,12 @@ from as_observed import AsObserved
 
 from sn76489_python import CLOCKS_PER_SAMPLE, SN76489, YM7101_PSG
 
-MODEL = ROOT / "reference" / "nuked-psg"
-BUILD = ROOT / "validation" / "build"
-HARNESS = BUILD / "nuked_harness"
 #: The harness is linked with Nuked-PSG, so it is a GPL tool, kept outside this
-#: repository since 2026-11-22 (docs/provenance.md, "History"): SN76489_GPL_TOOLS names
-#: the folder that holds nuked_harness.c (emu-tools-gpl's tools/sn76489-python).
-GPL_TOOLS = os.environ.get("SN76489_GPL_TOOLS")
+#: repository since 2026-11-22 (docs/provenance.md, "History"). Since 2026-11-24 it is
+#: nuked-harness's psg-stream, built in emu-tools-gpl by its tools/nuked/build.sh and
+#: run at its documented path under EMU_TOOLS_GPL (emu-tools/docs/contract.md, section 5).
+TOOL = "tools/nuked/build/psg-stream"
+HARNESS = Path(os.environ["EMU_TOOLS_GPL"]) / TOOL if os.environ.get("EMU_TOOLS_GPL") else None
 
 #: Clocks the model is run before a stream starts (normalisation 2).
 PRE_ROLL = 7
@@ -73,25 +74,15 @@ Stream = tuple[list[Event], int]
 
 
 def build() -> None:
-    """Compile the harness against the fetched model. Compiler messages are kept
-    out of sight (-w, stderr to a file): they would quote the model's source."""
-    if not GPL_TOOLS:
-        sys.exit(
-            "nuked_harness.c is a GPL tool kept outside this repository: set SN76489_GPL_TOOLS"
+    """Check that the harness is built; nothing GPL-linked is compiled here. Exit 3
+    (a missing input) when EMU_TOOLS_GPL is unset or the harness is not built."""
+    if HARNESS is None or not HARNESS.exists():
+        print(
+            f"the harness is a GPL tool outside this repository: set EMU_TOOLS_GPL so that "
+            f"$EMU_TOOLS_GPL/{TOOL} exists (built by its tools/nuked/build.sh)",
+            file=sys.stderr,
         )
-    sources = [Path(GPL_TOOLS) / "nuked_harness.c", MODEL / "ympsg.c"]
-    for source in sources:
-        if not source.exists():
-            sys.exit(f"{source} is missing: run scripts/fetch_references.py")
-    if HARNESS.exists() and all(
-        HARNESS.stat().st_mtime > source.stat().st_mtime for source in sources
-    ):
-        return
-    BUILD.mkdir(parents=True, exist_ok=True)
-    command = ["cc", "-O2", "-w", "-I", str(MODEL), "-o", str(HARNESS), *map(str, sources)]
-    with (BUILD / "cc.log").open("wb") as log:
-        if subprocess.run(command, stderr=log, check=False).returncode:
-            sys.exit("the harness did not compile; validation/build/cc.log is not to be read")
+        sys.exit(3)
 
 
 def model_clocks(commands: list[str]) -> list[float]:
