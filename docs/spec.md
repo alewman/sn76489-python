@@ -367,6 +367,7 @@ change the board makes, not a PSG behaviour.
 | C8 | S7 against S19 | Register latched at power-on: tone 0, or tone 1's attenuation | nothing yet: U14 |
 | C9 | S6's download label against its own text and the data | The file "Sega VDP white noise" is the 15-stage TI sequence | the text; the file is set aside |
 | C10 | S26's block diagram against S26's schematic, S19 | The TI-99/4A's sound chip: TMS9919, or SN94624 | one part, both names (section 16) |
+| C11 | S25 against S1 and what TI BASIC writes | The noise byte's bit 2: S25 says "T = 0 for white, 1 for periodic noise"; S1's feedback bit is 1 for white | S1 (section 16.7) |
 
 ## 13. Unknowns
 
@@ -542,3 +543,11 @@ S26, tier 2), read in ti99-python's reference tree, and MAME (S19, tier 5).
    and N = 2 (55,930 Hz, 0.015 % from the printed figure).
 6. The chip's AUDIO IN pin takes the I/O port's speech line and, through the board,
    the cassette (S26). Mixing it is ti99-python's (section 7.7: the board's).
+7. C11. S25's noise byte reads "T = 0 for white, 1 for periodic noise", the reverse
+   of S1's feedback bit (section 3.4: bit 2 set is white). TI's own BASIC writes E0
+   for its noise code -1 and E5 for -6 (OBSERVED on ti99-python's board, 2026-12-03);
+   played by this core E0 is a 466 Hz pulse train (periodic, one pulse in 15 shifts
+   at N/512), and MAME 0.285's TI-99/4A WAV shows the same 466 pulses a second
+   (emulator tier). Either S25's line is reversed or the TMS9919 inverts the bit;
+   TI BASIC's manual, which names its codes, is not in hand. The variant keeps S1's
+   reading: **unsettled**.
