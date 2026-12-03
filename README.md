@@ -20,7 +20,7 @@ TI chip of the SG-1000 and SC-3000), `SEGA_VDP_PSG` (Mark III, Master System),
 `GAME_GEAR_PSG` (with the stereo register) and `YM7101_PSG` (Mega Drive, with
 `write_test`). [docs/api.md](docs/api.md) is the whole surface.
 
-## Status
+## Status (counts measured 2026-12-02)
 
 **Built from documents.** The code is written from [docs/spec.md](docs/spec.md),
 which is written from the sources listed in [docs/phase0.md](docs/phase0.md), under
