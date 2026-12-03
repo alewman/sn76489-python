@@ -26,6 +26,9 @@ The full source table, with each source's licence, tier and how it was read, is
   MacDonald that are not published; and MacDonald's own hardware notes (S10,
   S11), tier 3.
 - **The Mega Drive's test bits**: one paragraph on Plutiedev (S15), tier 3.
+- **The TI-99/4A's TMS9919 (SN94624)**: TI's GPL Programmer's Guide (S25) and the
+  console's schematic (S26), tier 2, read in ti99-python's reference tree; MAME's
+  `sn76496.cpp` header (S19) beside them (decision D14, spec section 16).
 - **Provisional defaults where nothing above tier 5 speaks**: MAME's `sn76496`
   device (S19, BSD-3-Clause), read, and marked emulator tier wherever used.
 - **Closed-box observations**: Nuked-PSG, run and not read (restart.md rule 8).
@@ -57,6 +60,7 @@ and the tests.
 | D10 | Sega's manuals are cited and quoted a sentence at a time; no tables or pages are copied. The tests carry the numbers they check, with the page named. | They are © Sega, and the Game Gear manual is marked confidential. |
 | D11 | The core ships the ideal 2 dB volume table. A console's measured curve is a table a board passes in. | No measured curve is in hand for any Sega part. |
 | D12 | Nothing has been posted to SMS Power about its mislabelled noise files (C9). | Both downloads are Kortink's BBC Micro data; SMS Power's stance on AI-written posts has not been checked. |
+| D14 | The TI-99/4A's `TMS9919` (= `SN94624`) is the discrete chip's data with a divide-by-2 and READY 4 input clocks. The prescaler is documented by arithmetic (spec section 16); READY's length, the noise register, tone value 0, data bytes and the power-on state are provisional. | TI's schematic fits an SN76489 at 3.58 MHz or an SN94624 at 447 kHz in one socket (S26), and its GPL guide's N = 111860 / f fits only a divide-by-2 (S25). Nothing in hand speaks to the SN94624's noise or READY; holding READY for the discrete chip's time is the interchangeable reading, and MAME (S19) agrees. Added 2026-12-03 for ti99-python. |
 | D13 | The live SMS Power page was compared with the snapshot before the spec relied on it. | It was unreachable during Phase 0. Fetched on 2026-11-12, it is byte-identical to the snapshot (spec section 15). |
 
 ## What was deliberately not read, and why

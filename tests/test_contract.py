@@ -57,6 +57,8 @@ def test_the_names_api_md_lists_are_the_public_surface():
             "SEGA_VDP_PSG",
             "GAME_GEAR_PSG",
             "YM7101_PSG",
+            "TMS9919",
+            "SN94624",
         ]
     )
     assert CLOCKS_PER_SAMPLE == 16  # spec 4.1, 4.3

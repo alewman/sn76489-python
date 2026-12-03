@@ -10,19 +10,18 @@ A rule no source supports says CHOICE; one taken by decision says PROVISIONAL.
 What differs between the four parts is data on :class:`PSGVariant`
 (``variants.py``). Nothing here asks which variant it is running.
 
-The chip divides its input clock by 16 (spec 4.1). One *tick* is 16 input clocks,
-and nothing inside the chip changes between ticks, so the core produces one output
-level per tick (spec 4.3, a choice that follows). Filtering, resampling, a
+The chip divides its input clock by 16 (spec 4.1; by 2 on the TMS9919, spec
+section 16: the variant's ``clocks_per_tick``). One *tick* is that many input
+clocks, and nothing inside the chip changes between ticks, so the core produces
+one output level per tick (spec 4.3, a choice that follows). Filtering, resampling, a
 console's sag and a mono speaker are the board's (spec 7.7, 9.3).
 """
 
 from __future__ import annotations
 
-from sn76489_python.variants import SEGA_VDP_PSG, PSGVariant
+from sn76489_python.variants import CLOCKS_PER_SAMPLE, SEGA_VDP_PSG, PSGVariant
 
-#: Input clocks per tick and per output level: the chip's divide-by-16 (spec 4.1,
-#: documented: TI's data sheet, "decremented at a N/16 rate").
-CLOCKS_PER_SAMPLE = 16
+__all__ = ["CLOCKS_PER_SAMPLE", "SN76489"]
 
 
 class SN76489:
@@ -81,7 +80,7 @@ class SN76489:
     def write(self, value: int) -> None:
         """One byte to the chip's only port (spec section 3).
 
-        A write takes effect at once, at whatever point of the 16-clock tick it
+        A write takes effect at once, at whatever point of the tick it
         arrives; the next level produced shows it. When within the tick a real
         write lands is unknown (spec 3.9, U9): CHOICE.
         """
@@ -148,7 +147,7 @@ class SN76489:
     def run(self, clocks: int) -> None:
         """Advance by ``clocks`` input clocks, appending one level pair per tick."""
         total = self.clock_remainder + clocks
-        ticks, self.clock_remainder = divmod(total, CLOCKS_PER_SAMPLE)
+        ticks, self.clock_remainder = divmod(total, self.variant.clocks_per_tick)
         if ticks <= 0:
             return
         variant = self.variant

@@ -17,7 +17,12 @@ No logic anywhere asks which variant it is running: it reads these fields.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+#: Input clocks per tick and per output level on every part but the TMS9919: the
+#: chip's divide-by-16 (spec 4.1, documented: TI's data sheet, "decremented at a
+#: N/16 rate").
+CLOCKS_PER_SAMPLE = 16
 
 #: Amplitude for each 4-bit attenuation: 2 dB a step (a voltage ratio of 10^-0.1),
 #: value 0 loudest, value 15 off whatever the step before it was. Documented: spec
@@ -92,6 +97,12 @@ class PSGVariant:
     #: board that wires READY to the CPU's WAIT, as the SC-3000 does, reads it here.
     ready_clocks: int = 0
 
+    #: Input clocks per tick (and per output level). 16 on the discrete chip and on
+    #: Sega's parts (spec 4.1, documented). 2 on the TMS9919 (SN94624) of the TI-99/4A:
+    #: TI's console schematic fits it with a 447 kHz clock where the SN76489 takes
+    #: 3.58 MHz, and TI's tone formula then gives the same notes (spec section 16).
+    clocks_per_tick: int = CLOCKS_PER_SAMPLE
+
     #: Amplitude per attenuation value. The ideal table unless a board passes a
     #: measured one (D11): ``dataclasses.replace(variant, volume_table=...)``.
     volume_table: tuple[float, ...] = IDEAL_VOLUME_TABLE
@@ -116,3 +127,22 @@ GAME_GEAR_PSG = PSGVariant("Game Gear PSG", lfsr_bits=16, white_noise_taps=0x000
 #: The PSG inside the Mega Drive's VDP (YM7101). That its noise is the Master
 #: System's rests on one line of Maxim's history and on MAME (spec 6.3).
 YM7101_PSG = PSGVariant("YM7101 PSG", lfsr_bits=16, white_noise_taps=0x0009, test_override=True)
+
+#: The TI-99/4A's sound chip: TI's diagram calls it the TMS9919, its schematic and
+#: MAME the SN94624 (spec section 16, C10). The discrete chip's behaviour behind a
+#: divide-by-2 instead of a divide-by-16: documented by arithmetic on two TI
+#: statements (the schematic's 447 kHz against 3.58 MHz for the SN76489, and the
+#: GPL Programmer's Guide's N = 111860 / f), and MAME's note "the same as SN76489
+#: but lacks the /8 divider" (emulator tier) agrees. READY is the discrete chip's
+#: 32 clocks of 3.58 MHz held for the same time, 4 clocks of 447 kHz: PROVISIONAL
+#: (D14, U16). Noise, tone value 0 and power-on are the discrete chip's:
+#: PROVISIONAL (D14, U17; no source on the SN94624's own).
+TMS9919 = replace(
+    SN76489AN,
+    name="TMS9919 (SN94624)",
+    clocks_per_tick=2,
+    ready_clocks=4,
+)
+
+#: The same part under the name on TI's schematic and in MAME.
+SN94624 = TMS9919

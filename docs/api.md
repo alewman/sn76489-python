@@ -11,6 +11,7 @@ from sn76489_python import (
     SEGA_VDP_PSG,   # inside the Master System's VDP
     GAME_GEAR_PSG,  # the Game Gear's, with stereo
     YM7101_PSG,     # inside the Mega Drive's VDP
+    TMS9919,        # the TI-99/4A's (alias SN94624): ti99-python, added 2026-12-03
 )
 
 psg = SN76489(SEGA_VDP_PSG)   # a variant is a value, not a subclass
@@ -21,7 +22,8 @@ samples = psg.take_samples()  # what was produced since the last call
 psg.stereo                    # the stereo register, readable by tests
 ```
 
-- `take_samples()` gives one entry per `CLOCKS_PER_SAMPLE` input clocks, each a
+- `take_samples()` gives one entry per `variant.clocks_per_tick` input clocks
+  (`CLOCKS_PER_SAMPLE`, 16, on every part but the TMS9919's 2), each a
   `(left, right)` pair of levels from 0.0 to 4.0 (four channels at full volume).
   The boards resample from there.
 - megadrive-python also calls `psg.write_test(value)` for the YM7101's test bits.
@@ -51,8 +53,9 @@ Three things a board may use and need not:
 - `variant.volume_table`: sixteen amplitudes, the ideal 2 dB curve by default. A
   console's measured curve is passed as data:
   `dataclasses.replace(SEGA_VDP_PSG, volume_table=...)` (decision D11).
-- `variant.ready_clocks`: 32 on the discrete chip, 0 on Sega's parts. The core
-  does nothing with it; an SC-3000 board that stalls the Z80 on READY reads it.
+- `variant.ready_clocks`: 32 on the discrete chip, 4 on the TMS9919 (provisional,
+  D14), 0 on Sega's parts. The core does nothing with it; a board that stalls its
+  CPU on READY (the SC-3000's Z80, the TI-99/4A's TMS9900) reads it.
 
 State a save-state walker will meet on an instance: `tone`, `noise`, `volume`,
 `stereo`, `latched`, `counters`, `outputs`, `noise_counter`, `noise_input`,

@@ -206,6 +206,7 @@ SIBLINGS: dict[str, Path] = {
     "megadrive-python": Path(
         os.environ.get("MEGADRIVE_PYTHON_DIR", ROOT.parent / "megadrive-python")
     ),
+    "ti99-python": Path(os.environ.get("TI99_PYTHON_DIR", ROOT.parent / "ti99-python")),
 }
 
 
@@ -290,6 +291,14 @@ LOCAL: tuple[tuple[str, str], ...] = (
     (
         "megadrive-python/reference/manuals/GenesisTechnicalOverview.pdf",
         "2a34c6b54bd9f4da170c7329c0f8d83bb266f7324d01dc3ba234cb273cae9a9e",
+    ),
+    (  # S25: TI's GPL Programmer's Guide, appendix C
+        "ti99-python/reference/docs/gpl-programmers-guide-ocr.pdf",
+        "3ec96fcb4824a52b7ace2d93db8223cbb1b77dbbd0f1084d631f82b89df7fe7e",
+    ),
+    (  # S26: TI's console technical data, the schematic sheet with U511
+        "ti99-python/reference/docs/console-and-pes-technical-data.pdf",
+        "e18127f3babe9e7ae59b20e13ee2789dfc48dc49fc19dc3a48efff04dd1805ed",
     ),
 )
 

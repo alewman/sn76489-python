@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from sn76489_python import CLOCKS_PER_SAMPLE, GAME_GEAR_PSG, SEGA_VDP_PSG, SN76489, YM7101_PSG
+from sn76489_python import GAME_GEAR_PSG, SEGA_VDP_PSG, SN76489, YM7101_PSG
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "reference"
@@ -27,7 +27,7 @@ def variant_id(variant) -> str:
 
 def left(psg: SN76489, ticks: int) -> list[float]:
     """Run ``ticks`` ticks and return the left level after each."""
-    psg.run(ticks * CLOCKS_PER_SAMPLE)
+    psg.run(ticks * psg.variant.clocks_per_tick)
     return [pair[0] for pair in psg.take_samples()]
 
 

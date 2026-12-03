@@ -23,6 +23,7 @@ sections 12 and 13.
 | `SEGA_VDP_PSG` | The PSG inside the Master System's VDP | Mark III, Master System 1 and 2 (S6, S11) |
 | `GAME_GEAR_PSG` | The same with a stereo register | Game Gear (S4, S11) |
 | `YM7101_PSG` | The PSG inside the Mega Drive's VDP | Mega Drive, Genesis (S5, S6, S16) |
+| `TMS9919` (= `SN94624`) | The discrete chip behind a divide-by-2 | TI-99/4A (S25, S26; added 2026-12-03, section 16) |
 
 What is known to differ between them is small, and is data: the length of the noise
 shift register, its feedback taps, the stereo register, the state at power-on, what a
@@ -365,6 +366,7 @@ change the board makes, not a PSG behaviour.
 | C7 | S9, S14, S19, S6 | Output polarity per part | unsigned levels; U5 |
 | C8 | S7 against S19 | Register latched at power-on: tone 0, or tone 1's attenuation | nothing yet: U14 |
 | C9 | S6's download label against its own text and the data | The file "Sega VDP white noise" is the 15-stage TI sequence | the text; the file is set aside |
+| C10 | S26's block diagram against S26's schematic, S19 | The TI-99/4A's sound chip: TMS9919, or SN94624 | one part, both names (section 16) |
 
 ## 13. Unknowns
 
@@ -385,6 +387,8 @@ change the board makes, not a PSG behaviour.
 | U13 | The discrete chip's exact state at a cold start | S10, S19 | A recording of an SC-3000 from cold; it may differ from chip to chip |
 | U14 | The register latched at power-on | C8 | A cartridge whose first write is a data byte, and a recording |
 | U15 | What the Mega Drive's test bits do to the waveform | S15 | A recording with the override on |
+| U16 | How long the TMS9919 holds READY after a write | the discrete chip's 32 clocks of 3.58 MHz (S1), the same time at 447 kHz; S19 | A logic analyser on a TI-99/4A's READY line during a sound write |
+| U17 | The TMS9919's noise register, tone value 0 and power-on state | the discrete chip's (S9, S19) | A recording of a TI-99/4A's white noise by Kortink's method |
 
 Nearly all of these can be answered by recordings from one real console. See
 decision D8 in [provenance.md](provenance.md).
@@ -496,3 +500,45 @@ Findings of the build, with their evidence in [validation.md](validation.md):
      wording and the core).
    - U4: a curve steeper than 2 dB a step.
    - U15: one level, not four, with an offset.
+
+## 16. The TI-99/4A's TMS9919 (SN94624), added 2026-12-03
+
+Added for ti99-python's sound milestone. The sources are Texas Instruments' (S25,
+S26, tier 2), read in ti99-python's reference tree, and MAME (S19, tier 5).
+
+1. **The part.** TI's block diagram of the console names a "TMS 9919" sound
+   generator; the console's schematic labels U511 "TMS 9919" and its note names
+   the parts fitted: "SN76489 USES 3.58 MHZ CLOCK SUPPLIED THRU W104 COAX /
+   SN94624 USES 447 KHZ SUPPLIED THRU W502" (S26, schematic sheet, PDF page 67,
+   read as a 300-dpi page image). MAME's header says "SN94624 is the same as
+   SN76489 but lacks the /8 divider on its clock input" (S19). One part, two
+   names: C10. `TMS9919` and `SN94624` are one variant.
+2. **Its prescaler is 2 input clocks a tick. documented**, by arithmetic on two TI
+   statements: the board takes either an SN76489 at 3.58 MHz or an SN94624 at
+   447 kHz, one eighth of it (both from the VDP's 10,738,635 Hz crystal, divided
+   by 3 and by 24; S26), and the GPL Programmer's Guide gives the TI-99/4A's tone
+   as "N = 111860 / f" (S25, appendix C), which is 447,443 / 4N: a cycle of 4N
+   input clocks, where the SN76489's is 32N (section 5.2). The chip's own tick
+   rate is the same on either fitting, 223,722 Hz. S19 agrees (emulator tier).
+3. **Everything else is the discrete chip's**: the register map and write
+   protocol (S25 appendix C prints the same byte formats, section 2), the 2 dB
+   attenuation with 1111 off ("A=1111 = 30 db = off", S25), the noise byte "1110
+   0 T SS" with rate 3 following the third tone (S25). That the noise register,
+   tone value 0, a data byte to attenuation and noise, and the power-on state are
+   the SN76489AN's (sections 6.2, 5.7, 3.6, 10.4) is **provisional** (D14, U17):
+   S26's note says the two parts were fitted interchangeably, and S19 gives the
+   SN94624 the SN76489's 15-stage register and taps, but no TI document or
+   recording speaks to the SN94624's noise.
+4. **READY.** The chip's READY pin joins the console's READY/HOLD line, wired with
+   the GROMs' (S26, "SOUND RDY"), so a write stalls the CPU. **documented.** How
+   long: the discrete chip's "about 32" clocks of 3.58 MHz (section 3.8) last
+   8.94 us; the SN94624, fitted in the same socket, is taken to hold READY for
+   the same time, `ready_clocks = 4` at 447 kHz. **provisional** (D14, U16). S19
+   holds it 4 input clocks on both parts' clocks (emulator tier); MAME 0.285's
+   TI-99/4A holds the CPU 28 clocks of 3 MHz on a sound write (ti99-python's
+   gate, a detector reading: 9.3 us).
+5. S25's range, "the lowest frequency possible is 110 Hz and the highest is 55,938
+   Hz", is N = 1017 (110.0 Hz; the BASIC's lower limit, the register reaches 1023)
+   and N = 2 (55,930 Hz, 0.015 % from the printed figure).
+6. The chip's AUDIO IN pin takes the I/O port's speech line and, through the board,
+   the cassette (S26). Mixing it is ti99-python's (section 7.7: the board's).

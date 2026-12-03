@@ -31,6 +31,7 @@ RUNGS = {
     "test_manuals.py": "rung 2",
     "test_community.py": "rung 3",
     "test_provisional.py": "provisional",
+    "test_tms9919.py": "TI-99/4A",
 }
 
 # (what is broken, file, text to find, replacement, every occurrence?)
@@ -45,7 +46,7 @@ FAULTS: tuple[tuple[str, str, str, str, bool], ...] = (
     ("discrete chip: tone value 0 as on Sega's", "variants.py", "tone_zero_period=1024,", "tone_zero_period=1,", False),
     ("register 3 latched at power-on", "variants.py", "power_on_latch: int = 0", "power_on_latch: int = 3", False),
     ("no reset of the shift register on a noise write", "chip.py", "            self.lfsr = 1 << (self.variant.lfsr_bits - 1)\n", "            pass\n", False),
-    ("divide by 8 instead of 16", "chip.py", "CLOCKS_PER_SAMPLE = 16", "CLOCKS_PER_SAMPLE = 8", False),
+    ("divide by 8 instead of 16", "variants.py", "CLOCKS_PER_SAMPLE = 16", "CLOCKS_PER_SAMPLE = 8", False),
     ("tone period one tick long", "chip.py", "counter0 = period0\n", "counter0 = period0 + 1\n", False),
     ("fixed noise rates halved", "chip.py", "noise_period = 0x10 << rate", "noise_period = 0x20 << rate", False),
     ("noise at rate 3 shifts on both edges", "chip.py", "shift = follows_tone and output2 == shift_level", "shift = follows_tone", False),
@@ -57,6 +58,11 @@ FAULTS: tuple[tuple[str, str, str, str, bool], ...] = (
     ("a new tone value restarts the count", "chip.py", "            self.tone[channel] = (self.tone[channel] & 0x00F) | ((value & 0x3F) << 4)\n", "            self.tone[channel] = (self.tone[channel] & 0x00F) | ((value & 0x3F) << 4)\n            self.counters[channel] = 0\n", False),
     ("test override ignored", "chip.py", "overridden = self.test & 1", "overridden = 0", False),
     ("noise divider not kept between runs", "chip.py", "        self.noise_counter = noise_counter\n", "", False),
+    ("TMS9919: divide by 16 as the discrete chip", "variants.py", "    clocks_per_tick=2,", "    clocks_per_tick=16,", False),
+    ("TMS9919: divide by 4", "variants.py", "    clocks_per_tick=2,", "    clocks_per_tick=4,", False),
+    ("TMS9919: READY the discrete chip's 32 clocks", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=32,\n)", False),
+    ("TMS9919: Sega's noise taps", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=4,\n    white_noise_taps=0x0009,\n)", False),
+    ("the core ignores the variant's prescaler", "chip.py", "divmod(total, self.variant.clocks_per_tick)", "divmod(total, CLOCKS_PER_SAMPLE)", False),
 )  # fmt: skip
 
 

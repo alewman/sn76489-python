@@ -31,6 +31,7 @@ match hardware; that the core equals any other emulator.
 | 15 | Every noise write restarts the register, even an unchanged value [6.4.2] | S6, S24 | 3 | `test_community.py` |
 | 16 | Sega's Master System parts start silent with zeroed registers [10.2] | S6, hedged in the source | 3 | `test_community.py` |
 | 17 | The discrete chip is not silent at power-on [10.4] | MacDonald's SC-3000H notes (S10) | 3 | `test_community.py` |
+| 18 | `TMS9919` (= `SN94624`): a tone value N is a cycle of 4N input clocks, so at GROMCLK (447,443 Hz) f = 111,860.8 / N, TI's "N = 111860 / f", for N = 1 to 1023; fed one eighth of the SN76489AN's clock it gives the SN76489AN's output level for level [16.2] | TI's GPL Programmer's Guide (S25), TI's console schematic (S26) | 2 | `test_tms9919.py` (2026-12-03) |
 
 ## Provisional: decisions, not evidence
 
@@ -45,6 +46,7 @@ nothing about hardware.
 | P4 | Tone 0 is latched at power-on (D6) | Maxim's 2003 text; MAME says otherwise | 3, disputed |
 | P5 | A data byte reaches attenuation and noise on the discrete chip | MAME | 5 |
 | P6 | `write_test`: bit 9 enables, bits 11-10 choose the channel whose level replaces all four outputs (D7) | one paragraph on Plutiedev, hardware not named | 3, untested |
+| P8 | `TMS9919` holds READY 4 input clocks, the discrete chip's 8.94 us; its noise, tone value 0, data bytes and power-on are the discrete chip's (D14) | the interchangeable fitting of S26; MAME (S19) agrees | 5 |
 | P7 | Sample playback (a channel at tone value 0 or 1) averages half the channel's level | follows from claim 4 and P1 | as those |
 
 ## Choices: nothing speaks to them
@@ -61,7 +63,7 @@ Game Gear. Each is labelled CHOICE in the code and pinned in
 
 | # | Claim | Evidence |
 |---|---|---|
-| C1 | Each rung can fail: 22 deliberate faults, every one noticed; rung 0 notices 5, rung 1 5, rung 2 13, rung 3 13, the provisional tests 16 | `validation/faults.py`, run 2026-11-12 |
+| C1 | Each rung can fail: 27 deliberate faults, every one noticed; rung 0 notices 5, rung 1 5, rung 2 13, rung 3 13, the provisional tests 16, the TI-99/4A tests 10 (5 of them the TMS9919's own faults, noticed by nothing else) | `validation/faults.py`, run 2026-11-12 with 22, 2026-12-03 with 27 |
 | C2 | Against Nuked-PSG run as a closed box, `YM7101_PSG` is identical at every tick on 19 of 51 streams, and differs on the rest in the ways [validation.md](validation.md) lists | `validation/closed_box.py --sweeps`, run 2026-11-12. Tier 5: a detector |
 | C3 | Timing differences 2 to 5 of that list account for all of the difference on 24 more streams; 8 are left (4 test-override, 4 containing a noise-rate transition that was not characterised) | the same; `validation/as_observed.py` |
 | C4 | Nuked-PSG's source was not read; the harness uses only calls declared in its header | `nuked_harness.c`, now nuked-harness's `psg-stream` (a GPL tool outside this repository, `$EMU_TOOLS_GPL/tools/nuked/build/psg-stream`); the header's state structure was visible and is not used |

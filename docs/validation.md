@@ -385,3 +385,23 @@ manuals and SMS Power's research say, and its discrete-chip noise matches one
 capture from a BBC Micro. In addition, as observations and not as proof: a
 closed-box model of the Mega Drive's part agrees with it on steady tones and
 fixed-rate noise and differs in the eight ways listed.
+
+---
+
+# The TMS9919 row (2026-12-03)
+
+Added for ti99-python (spec section 16, decision D14), on PyPy 3.11.
+
+- `python -m pytest -q`: **246 passed** (233 before, 13 in `tests/test_tms9919.py`).
+- `validation/faults.py`: **27 of 27 faults noticed** (22 before). The five new
+  ones (the TMS9919 dividing by 16 or by 4, READY at the discrete chip's 32 clocks,
+  Sega's noise taps on the TMS9919, the core ignoring `clocks_per_tick`) are
+  noticed by `test_tms9919.py` alone; it also notices five of the old ones. The
+  "divide by 8" fault now edits `variants.py`, where `CLOCKS_PER_SAMPLE` moved.
+- The judge is TI's: the GPL Programmer's Guide's N = 111860 / f for N = 1 to 1023
+  at GROMCLK, and the schematic's statement that an SN76489 at 3.58 MHz and an
+  SN94624 at 447 kHz fill one socket (the test feeds both the same writes and
+  compares every level). The SN94624's noise and READY rest on that
+  interchangeability: no recording of a TI-99/4A is in hand (U16, U17).
+- The board's own check of the chip, CALL SOUND typed into TI BASIC with MAME's WAV
+  beside it as a detector, is ti99-python's (its docs/status.md, milestone 3).

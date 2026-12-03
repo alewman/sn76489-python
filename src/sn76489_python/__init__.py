@@ -11,6 +11,8 @@ from sn76489_python.variants import (
     GAME_GEAR_PSG,
     SEGA_VDP_PSG,
     SN76489AN,
+    SN94624,
+    TMS9919,
     YM7101_PSG,
     PSGVariant,
 )
@@ -21,6 +23,8 @@ __all__ = [
     "SEGA_VDP_PSG",
     "SN76489",
     "SN76489AN",
+    "SN94624",
+    "TMS9919",
     "YM7101_PSG",
     "PSGVariant",
 ]

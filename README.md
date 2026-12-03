@@ -15,12 +15,13 @@ psg.run(3_579_545)            # one second of the Z80's clock
 samples = psg.take_samples()  # one (left, right) pair per 16 clocks, 0.0 to 4.0
 ```
 
-Four parts, as data on one frozen `PSGVariant` record: `SN76489AN` (the discrete
+Five parts, as data on one frozen `PSGVariant` record: `SN76489AN` (the discrete
 TI chip of the SG-1000 and SC-3000), `SEGA_VDP_PSG` (Mark III, Master System),
-`GAME_GEAR_PSG` (with the stereo register) and `YM7101_PSG` (Mega Drive, with
-`write_test`). [docs/api.md](docs/api.md) is the whole surface.
+`GAME_GEAR_PSG` (with the stereo register), `YM7101_PSG` (Mega Drive, with
+`write_test`) and `TMS9919`, alias `SN94624` (the TI-99/4A's: the discrete chip
+behind a divide-by-2, fed 447 kHz; spec section 16). [docs/api.md](docs/api.md) is the whole surface.
 
-## Status (counts measured 2026-12-02)
+## Status (counts measured 2026-12-03)
 
 **Built from documents.** The code is written from [docs/spec.md](docs/spec.md),
 which is written from the sources listed in [docs/phase0.md](docs/phase0.md), under
@@ -36,11 +37,13 @@ nothing here is claimed exact to a console.** [docs/claims.md](docs/claims.md)
 lists each claim with its evidence; [docs/validation.md](docs/validation.md) says
 what was run and what it showed.
 
-- 233 tests pass on PyPy 3.11 (rungs 0 to 3 and the provisional behaviours).
-- `validation/faults.py` breaks the core in 22 ways; every fault is noticed. By
+- 246 tests pass on PyPy 3.11 (rungs 0 to 3, the provisional behaviours and the
+  TI-99/4A's TMS9919 against TI's documents).
+- `validation/faults.py` breaks the core in 27 ways; every fault is noticed. By
   rung: the contract tests notice 5, Kortink's capture 5, the manuals 13, the
-  community documents 13, the provisional tests 16.
-- Used by sms-python and megadrive-python. Not on PyPI.
+  community documents 13, the provisional tests 16, the TI-99/4A tests 10.
+- Used by sms-python and megadrive-python, and by ti99-python (`TMS9919`). Not on
+  PyPI.
 
 ## What is known, and how
 
