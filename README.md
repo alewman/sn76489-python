@@ -37,11 +37,15 @@ nothing here is claimed exact to a console.** [docs/claims.md](docs/claims.md)
 lists each claim with its evidence; [docs/validation.md](docs/validation.md) says
 what was run and what it showed.
 
-- 246 tests pass on PyPy 3.11 (rungs 0 to 3, the provisional behaviours and the
-  TI-99/4A's TMS9919 against TI's documents).
-- `validation/faults.py` breaks the core in 27 ways; every fault is noticed. By
+- 290 tests pass on PyPy 3.11 (rungs 0 to 3, the provisional behaviours, the
+  TI-99/4A's TMS9919 against TI's documents, and save states).
+- `validation/faults.py` breaks the core in 41 ways; every fault is noticed. By
   rung: the contract tests notice 5, Kortink's capture 5, the manuals 13, the
-  community documents 13, the provisional tests 16, the TI-99/4A tests 10.
+  community documents 13, the provisional tests 16, the TI-99/4A tests 10, the
+  save-state tests 14 (each saved field left out of `load_state`, and two refusals).
+- Save states: `psg.save_state()` gives the chip's state as plain data,
+  `psg.load_state(value)` takes it back (docs/api.md, "Save states"); added
+  2026-12-07 for colecovision-python's save states.
 - Used by sms-python and megadrive-python, and by ti99-python (`TMS9919`). Not on
   PyPI.
 

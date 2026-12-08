@@ -32,6 +32,7 @@ RUNGS = {
     "test_community.py": "rung 3",
     "test_provisional.py": "provisional",
     "test_tms9919.py": "TI-99/4A",
+    "test_state.py": "save states",
 }
 
 # (what is broken, file, text to find, replacement, every occurrence?)
@@ -63,6 +64,20 @@ FAULTS: tuple[tuple[str, str, str, str, bool], ...] = (
     ("TMS9919: READY the discrete chip's 32 clocks", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=32,\n)", False),
     ("TMS9919: Sega's noise taps", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=4,\n    white_noise_taps=0x0009,\n)", False),
     ("the core ignores the variant's prescaler", "chip.py", "divmod(total, self.variant.clocks_per_tick)", "divmod(total, CLOCKS_PER_SAMPLE)", False),
+    ("save states: another part's state taken", "chip.py", "        if state.get(\"variant\") != self.variant.name:\n", "        if False:\n", False),
+    ("save states: a short list taken", "chip.py", "                if type(value) is not list or len(value) != len(current):\n", "                if type(value) is not list:\n", False),
+)  # fmt: skip
+
+# Save states: each field of SN76489.STATE left out of load_state in turn (the loaded chip
+# keeps a fresh chip's value there), judged by tests/test_state.py.
+_LOAD = "        for name in self.STATE:\n            value = state[name]\n"
+sys.path.insert(0, str(PACKAGE.parent))
+from sn76489_python import SN76489
+
+_SKIP = "        for name in self.STATE:\n            if name == {!r}:\n                continue\n            value = state[name]\n"
+FAULTS += tuple(
+    (f"save states: {name} not loaded", "chip.py", _LOAD, _SKIP.format(name), False)
+    for name in SN76489.STATE
 )  # fmt: skip
 
 

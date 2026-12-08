@@ -62,3 +62,26 @@ State a save-state walker will meet on an instance: `tone`, `noise`, `volume`,
 `lfsr`, `test`, `clock_remainder` (ints and lists of ints), `samples` (a list of
 `(left, right)` tuples, empty after `take_samples()`), and `variant` (frozen
 configuration).
+
+## Save states
+
+Added 2026-12-07 for colecovision-python, whose save states name each part's fields
+(a board that walks the attributes, as sms-python and megadrive-python do, is not
+affected):
+
+```python
+value = psg.save_state()   # {"version": 1, "variant": "SN76489AN", "tone": [...], ...}
+psg.load_state(value)      # into a chip of the same variant
+```
+
+- `save_state()` is plain data: `"version"` (`SN76489.STATE_VERSION`), `"variant"`
+  (the part's `name`), then every field of `SN76489.STATE` in that order, integers and
+  lists of integers (copies). `samples` is not in it: it is the host's buffer.
+- `load_state(value)` refuses (`ValueError`) a state of another version or variant,
+  with fields missing, extra or out of order, or a list of the wrong length or holding
+  something not an integer, before it changes anything. It empties `samples`.
+- A chip saved at any point between two calls and loaded into a fresh chip of the
+  same variant continues exactly as the chip that was never interrupted, level for
+  level (`tests/test_state.py`); `validation/faults.py` leaves each field out of
+  `load_state` in turn and every one is caught.
+- `STATE_VERSION` goes up whenever a field is added, removed or changes meaning.

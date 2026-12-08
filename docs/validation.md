@@ -405,3 +405,21 @@ Added for ti99-python (spec section 16, decision D14), on PyPy 3.11.
   interchangeability: no recording of a TI-99/4A is in hand (U16, U17).
 - The board's own check of the chip, CALL SOUND typed into TI BASIC with MAME's WAV
   beside it as a detector, is ti99-python's (its docs/status.md, milestone 3).
+
+---
+
+# Save states (2026-12-07)
+
+Added for colecovision-python's save states (docs/api.md, "Save states"), on PyPy 3.11.
+
+- `python -m pytest -q`: **290 passed** (246 before, 44 in `tests/test_state.py`): on every
+  part, six random write streams (every register, noise rate 3, the stereo and test
+  ports, runs of odd lengths) saved at a different point of each and loaded into a fresh
+  chip, which then gives the same levels as the chip never interrupted, and saves the
+  same value; the refusals (version, variant, missing, extra, short, wrong kind) leave the
+  chip unchanged.
+- `validation/faults.py`: **41 of 41 faults noticed** (27 before). The fourteen new ones,
+  every field of `SN76489.STATE` left out of `load_state` and two refusals dropped, are
+  noticed by `test_state.py` alone.
+- The judge is the chip itself (a run against the same run through a state): it says the
+  state is complete, nothing about the hardware.

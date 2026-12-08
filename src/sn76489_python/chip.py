@@ -268,3 +268,51 @@ class SN76489:
         """
         samples, self.samples = self.samples, []
         return samples
+
+    # -- save states -------------------------------------------------------------
+
+    #: Everything that changes as the chip runs, in the order :meth:`save_state` writes
+    #: it. Not saved: ``variant`` (configuration: the state names it and must match) and
+    #: ``samples`` (the host's buffer of levels not yet taken).
+    STATE = (
+        "tone", "noise", "volume", "stereo", "latched", "counters", "outputs",
+        "noise_counter", "noise_input", "lfsr", "test", "clock_remainder",
+    )  # fmt: skip
+    #: Raised whenever a field of :data:`STATE` is added, removed or changes meaning.
+    STATE_VERSION = 1
+
+    def save_state(self) -> dict:
+        """The chip's state as plain data for a host's save state: ``{"version",
+        "variant", *STATE}`` in that order, integers and lists of integers. Loaded into
+        a chip of the same variant with :meth:`load_state`, it continues exactly as this
+        one would: every level of every tick (tests/test_state.py)."""
+        out: dict = {"version": self.STATE_VERSION, "variant": self.variant.name}
+        for name in self.STATE:
+            value = getattr(self, name)
+            out[name] = list(value) if type(value) is list else value
+        return out
+
+    def load_state(self, state: dict) -> None:
+        """Take a :meth:`save_state` value back. A state of another version or variant,
+        or with other fields, is refused (``ValueError``) before anything changes. The
+        levels not yet taken (``samples``) are dropped: a loaded chip has made none."""
+        if type(state) is not dict or state.get("version") != self.STATE_VERSION:
+            got = state.get("version") if type(state) is dict else None
+            raise ValueError(f"PSG state version {got!r}, not {self.STATE_VERSION}")
+        if state.get("variant") != self.variant.name:
+            raise ValueError(f"PSG state of {state.get('variant')!r}, not {self.variant.name}")
+        if list(state) != ["version", "variant", *self.STATE]:
+            raise ValueError("PSG state fields differ from this version's")
+        for name in self.STATE:
+            current, value = getattr(self, name), state[name]
+            if type(current) is list:
+                if type(value) is not list or len(value) != len(current):
+                    raise ValueError(f"PSG state: {name} is not a list of {len(current)}")
+                if any(type(item) is not int for item in value):
+                    raise ValueError(f"PSG state: {name} holds something not an integer")
+            elif type(value) is not int:
+                raise ValueError(f"PSG state: {name} is not an integer")
+        for name in self.STATE:
+            value = state[name]
+            setattr(self, name, list(value) if type(value) is list else value)
+        self.samples = []
