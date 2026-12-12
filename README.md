@@ -1,5 +1,9 @@
 # sn76489-python
 
+> **Lineage:** **sn76489-python** → sn76489-rust · boards: sms-python, colecovision-python,
+> megadrive-python, segacd-python · fixes start here and flow down by merges ·
+> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 The SN76489 programmable sound generator and its Sega relatives, as a readable
 pure-Python core for the family's boards (sms-python, megadrive-python). No
 runtime dependencies. PyPy 3.11 is the supported interpreter.
