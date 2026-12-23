@@ -15,7 +15,7 @@ Each statement carries one of three marks:
 Contradictions are numbered C1 onward, unknowns U1 onward. They are gathered in
 sections 12 and 13.
 
-## 1. The four variants
+## 1. The five variants
 
 | Name in `api.md` | Part | Machines |
 |---|---|---|
@@ -27,8 +27,9 @@ sections 12 and 13.
 
 What is known to differ between them is small, and is data: the length of the noise
 shift register, its feedback taps, the stereo register, the state at power-on, what a
-tone value of 0 does, and the Mega Drive's test bits. Everything else below applies
-to all four unless it says otherwise.
+tone value of 0 does, the Mega Drive's test bits, and the TMS9919's clock divider and
+READY time (section 16). Everything else below applies to all five unless it says
+otherwise.
 
 No source in hand distinguishes the Master System 1's PSG from the Master System 2's
 in logic. S6's history says the noise captured from both matched. The Master System
