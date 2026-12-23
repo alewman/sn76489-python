@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The four parts this core models, as data.
+"""The five parts this core models, as data.
 
 Section numbers ("spec 6.2") are those of ``docs/spec.md``; S, C and U numbers are
 its sources, contradictions and unknowns. Each field says where its values come
