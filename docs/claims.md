@@ -1,10 +1,13 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Claims
 
 Each claim the repository makes, with the evidence for it and the tier of that
 evidence. Tiers are [phase0.md](phase0.md)'s: 1 a capture from hardware, 2 the
 manufacturer, 3 a community document checked on hardware, 5 an emulator. Section
 numbers are [spec.md](spec.md)'s. "Checked by" names what was run on 2026-11-12;
-all of it passed on PyPy 3.11 unless a difference is stated.
+all of it passed on PyPy 3.11 unless a difference is stated. The current counts,
+with their commits and dates, are in [status.md](status.md); the same ground as one
+table of behaviours by part is [what-is-known.md](what-is-known.md).
 
 **Not claimed anywhere:** that any variant is exact to a console; that the
 Sega variants' noise, volume curve, tone value 0, power-on state or test bits
@@ -63,7 +66,7 @@ Game Gear. Each is labelled CHOICE in the code and pinned in
 
 | # | Claim | Evidence |
 |---|---|---|
-| C1 | Each rung can fail: 27 deliberate faults, every one noticed; rung 0 notices 5, rung 1 5, rung 2 13, rung 3 13, the provisional tests 16, the TI-99/4A tests 10 (5 of them the TMS9919's own faults, noticed by nothing else) | `validation/faults.py`, run 2026-11-12 with 22, 2026-12-03 with 27 |
+| C1 | Each rung can fail: 41 deliberate faults, every one noticed; rung 0 notices 5, rung 1 5, rung 2 13, rung 3 13, the provisional tests 16, the TI-99/4A tests 10 (5 of them the TMS9919's own faults, noticed by nothing else), the save-state tests 14 (noticed by nothing else) | `validation/faults.py`, run 2026-11-12 with 22, 2026-12-03 with 27, 2026-12-07 with 41 (this row said 27 until 2026-12-22; [validation.md](validation.md), "Save states", has the run) |
 | C2 | Against Nuked-PSG run as a closed box, `YM7101_PSG` is identical at every tick on 19 of 51 streams, and differs on the rest in the ways [validation.md](validation.md) lists | `validation/closed_box.py --sweeps`, run 2026-11-12. Tier 5: a detector |
 | C3 | Timing differences 2 to 5 of that list account for all of the difference on 24 more streams; 8 are left (4 test-override, 4 containing a noise-rate transition that was not characterised) | the same; `validation/as_observed.py` |
 | C4 | Nuked-PSG's source was not read; the harness uses only calls declared in its header | `nuked_harness.c`, now nuked-harness's `psg-stream` (a GPL tool outside this repository, `$EMU_TOOLS_GPL/tools/nuked/build/psg-stream`); the header's state structure was visible and is not used |

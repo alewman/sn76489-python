@@ -1,4 +1,8 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Validation ladder
+
+> The current counts, with commits and dates, are in [status.md](status.md). This document is
+> the plan as Phase 0 wrote it (2026-11-12), then dated records of what each build ran.
 
 The plan was written on 2026-11-12, at the end of Phase 0 and before any code;
 what the first build ran, and what it showed, is the second half. The rungs are ordered by how
@@ -288,7 +292,7 @@ table above stands as written.
 `python validation/closed_box.py --sweeps` (about 30 seconds). Nuked-PSG at commit
 `d15a168` (<https://github.com/nukeykt/Nuked-PSG>,
 `d15a168c676f4669e23660be9225b34ad7c1764e`; not fetched into this repository since
-2026-11-24, Aubrey, and built only in emu-tools-gpl), GPL-2.0-or-later, "Yamaha YM7101
+2026-11-24, the author, and built only in emu-tools-gpl), GPL-2.0-or-later, "Yamaha YM7101
 PSG emulator" by its README. It is
 compared with `YM7101_PSG` only. **Its source was not read.** The harness was
 written from the declarations in `ympsg.h`. That header also declares the model's

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Provenance
 
 Where this core's facts came from, the decisions taken where no source settles a
@@ -93,7 +94,7 @@ other GPL tools (emu-tools-gpl, `tools/sn76489-python`), and `validation/closed_
 found it through `SN76489_GPL_TOOLS`. Commit hashes cited from before that date refer to
 the old history, which is kept privately.
 
-On 2026-11-24 (one variable per tool repository, Aubrey) this repository stopped
+On 2026-11-24 (one variable per tool repository, the author) this repository stopped
 compiling the harness: emu-tools-gpl regrouped it as nuked-harness's `psg-stream` (the
 same command line and records), built there by `tools/nuked/build.sh` with its own fetch
 of Nuked-PSG at the same pin. `validation/closed_box.py` runs it at
@@ -101,7 +102,7 @@ of Nuked-PSG at the same pin. `validation/closed_box.py` runs it at
 stops with exit status 3 when the variable is unset or the harness is not built. Gated
 before and after: `closed_box.py` gave byte-identical output.
 
-On 2026-11-24 (Aubrey: MIT repositories hold no Nuked model's source) the four
+On 2026-11-24 (the author: MIT repositories hold no Nuked model's source) the four
 Nuked-PSG pins left `scripts/fetch_references.py` (`LICENSE`, `README.md`, `ympsg.h`,
 `ympsg.c`); nothing here built from or ran from them after the harness moved. The copy
 fetched before was moved, unopened, out of `reference/`, aside
@@ -110,3 +111,10 @@ The header, licence and README the claims cite stay pinned as
 <https://github.com/nukeykt/Nuked-PSG> at `d15a168c676f4669e23660be9225b34ad7c1764e`.
 Gated before and after: `fetch_references.py --verify`, the tests and
 `closed_box.py --sweeps` gave the same results.
+
+On 2026-12-22 (a documentation pass; no code, test or script changed) the README was
+shortened. Its table of behaviours by part, its list of provisional behaviours, its note on
+sample playback and its account of the reference models moved whole to
+[what-is-known.md](what-is-known.md); its credits and the history of the restart stayed in the
+README in full. No source was opened or added for that pass. In this file the two notes of
+2026-11-24 above now say "the author" where they named a person; nothing else in it changed.
