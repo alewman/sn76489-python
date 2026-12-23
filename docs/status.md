@@ -66,8 +66,8 @@ save-state faults added here on 2026-12-07 are not among the 27 it seeds.
 
 ## Branches
 
-`main` is the only line; `origin/main` is `508cdb1`. `docs-2026-12-22` is the documentation
-pass that wrote this file.
+`main` is the only line. The documentation pass of 2026-12-22 that wrote this file sits on
+`508cdb1` and changes documents only.
 
 ## Owed
 
