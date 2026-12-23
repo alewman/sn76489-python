@@ -55,15 +55,14 @@ There is no upstream: hardware behaviour is defined here.
 
 | Who | Uses | At | Checked in |
 | --- | --- | --- | --- |
-| sn76489-rust (public) | transcribes the core | `7354593`, plus the save states of `78ec1bf` carried without moving the pin | its `scripts/fetch_sn76489python.sh` and `docs/status.md` |
+| sn76489-rust (public) | transcribes the core | `78ec1bf` (since 2026-12-22) | its `scripts/fetch_sn76489python.sh` and `docs/status.md` |
 | colecovision-python | `SN76489AN` | `78ec1bf` | its `pyproject.toml` |
 | sms-python | the four Sega parts | `1379eff` (2026-11-24: before the TMS9919 row and save states) | its `pyproject.toml` |
 | ti99-python | `TMS9919` | `7354593` | its `scripts/pin_cores.py` |
 | megadrive-python (`YM7101_PSG`), segacd-python | the core | no fixed commit: an unpinned dependency, installed from a checkout beside them | their `pyproject.toml` |
 
-The five machines are not public. Waiting to travel: nothing in behaviour. sn76489-rust's pin
-is one commit of code behind (`78ec1bf`, the save states, which it carried by hand); the 14
-save-state faults added here on 2026-12-07 are not among the 27 it seeds.
+The five machines are not public. Waiting to travel: nothing in behaviour. sn76489-rust
+seeds 40 of the 41 faults here; the other, "a short list taken", cannot be written in Rust.
 
 ## Branches
 
