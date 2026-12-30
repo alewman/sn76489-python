@@ -99,6 +99,32 @@ def test_the_saved_lists_are_copies():
     assert fresh.volume[1] != 7
 
 
+def test_the_state_version_is_the_one_api_md_prints():
+    """docs/api.md, "Save states". A field added, removed or changed raises it, and this
+    number and api.md's with it."""
+    assert SN76489.STATE_VERSION == 1
+    assert SN76489(SN76489AN).save_state()["version"] == 1
+
+
+def test_a_refused_version_is_named():
+    saved = SN76489(SN76489AN).save_state()
+    saved["version"] = 2
+    with pytest.raises(ValueError, match="version 2, not 1"):
+        SN76489(SN76489AN).load_state(saved)
+    with pytest.raises(ValueError, match="version None, not 1"):
+        SN76489(SN76489AN).load_state([1, 2, 3])  # not a state at all
+
+
+def test_loading_drops_the_levels_not_yet_taken():
+    """docs/api.md: a loaded chip has made no levels."""
+    psg = SN76489(SN76489AN)
+    saved = psg.save_state()
+    psg.run(160)
+    assert len(psg.samples) == 10
+    psg.load_state(saved)
+    assert psg.take_samples() == []
+
+
 @pytest.mark.parametrize(
     "change",
     [

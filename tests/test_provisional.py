@@ -140,7 +140,8 @@ def test_the_mega_drives_test_override(source):
 
     psg.write_test(0x0200 | (source << 10))
     level = YM7101_PSG.volume_table[(2, 5, 8, 11)[source]]
-    assert set(left(psg, 200)) == {level * 4}
+    psg.run(200 * psg.variant.clocks_per_tick)
+    assert set(psg.take_samples()) == {(level * 4, level * 4)}  # "all PSG channels", each side
 
     psg.write_test(source << 10)  # bit 9 clear: "PSG works as normal"
     reference = SN76489(YM7101_PSG)
@@ -219,6 +220,24 @@ def test_a_noise_write_does_not_restart_the_rate_divider(variant):
     counter, flip_flop = psg.noise_counter, psg.noise_input
     psg.write(0xE0)
     assert (psg.noise_counter, psg.noise_input) == (counter, flip_flop)
+
+
+@pytest.mark.parametrize("variant", ALL, ids=variant_id)
+@pytest.mark.parametrize("rate", range(3))
+def test_the_fixed_rates_shift_when_the_dividers_output_rises(variant, rate):
+    """Tier 3 (S6, spec 6.1.2): the noise counter's output toggles, and the register
+    shifts on each rising edge. Where the divider stands at power-on is the CHOICE of
+    spec 10.6; that a shift is a rise and never a fall is the source's."""
+    psg = solo(variant, 3)
+    psg.write(0xE0 | rate)
+    shifts = 0
+    for _ in range(0x20 << (rate + 2)):  # four shift periods of 32, 64 or 128 ticks
+        before = (psg.lfsr, psg.noise_input)
+        psg.run(psg.variant.clocks_per_tick)
+        shifted, rose = psg.lfsr != before[0], (before[1], psg.noise_input) == (0, 1)
+        assert shifted == rose
+        shifts += shifted
+    assert shifts == 4
 
 
 def test_the_starting_state_no_source_describes():

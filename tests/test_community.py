@@ -57,6 +57,10 @@ def test_maxims_table_of_tone0_after_each_byte():
     assert psg.tone[0] == 0b0000001111
     psg.write(0b0_0_111111)
     assert psg.tone[0] == 0b1111111111
+    # The first row's byte again, now with every bit set before it: the table's row
+    # has a 0 in bit 0 already, so it cannot show that bit replaced (spec 3.2).
+    psg.write(0b1_00_0_0000)
+    assert psg.tone[0] == 0b1111110000
 
 
 @pytest.mark.parametrize("variant", SEGA_PARTS, ids=variant_id)

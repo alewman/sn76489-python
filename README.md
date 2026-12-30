@@ -85,16 +85,17 @@ core has not been compared with a recording of one, by ear or by spectrum.
 | Test | Its answers came from | Passing shows | It cannot show |
 | --- | --- | --- | --- |
 | `test_capture.py`, 4 tests | a capture from a real SN76489 in a BBC Micro, published by John Kortink in 2002 | the TI part's white noise equals the capture on 32,767 of 32,767 bits | anything about Sega's parts; where the sequence starts after a write, or its polarity (the capture fixes neither) |
-| `test_manuals.py`, 126 | Texas Instruments' data sheets and Sega's manuals | the core does what the makers told programmers: all 51 notes and 33 noise rows of the Game Gear manual's tables, the volume steps, the stereo bits | what the manuals leave out, which is most of what is disputed |
+| `test_manuals.py`, 130 | Texas Instruments' data sheets and Sega's manuals | the core does what the makers told programmers: all 51 notes and 33 noise rows of the Game Gear manual's tables, the volume steps, the stereo bits | what the manuals leave out, which is most of what is disputed |
 | `test_community.py`, 41 | SMS Power's account of Sega's part, by people who tested consoles | agreement with that account: the noise rule, which bytes reach which register | that the account is right; its captures are not published |
 | `test_tms9919.py`, 13 | TI's programming guide and schematic for the TI-99/4A | the pitch formula for every period from 1 to 1,023 | that part's noise and READY time |
-| `test_provisional.py`, 36; `test_contract.py`, 26; `test_state.py`, 44 | this repository itself: its recorded decisions, its documented API, a run compared with the same run saved and reloaded | a decision cannot change unnoticed; machines can rely on the calls; a save state is complete | anything about hardware |
+| `test_provisional.py`, 48; `test_contract.py`, 26; `test_state.py`, 47 | this repository itself: its recorded decisions, its documented API, a run compared with the same run saved and reloaded | a decision cannot change unnoticed; machines can rely on the calls; a save state is complete | anything about hardware |
 | `validation/closed_box.py` | Nuked-PSG, another model of the Mega Drive's part, run without reading its source | where the two differ: 19 of 51 write sequences are identical at every tick, and the rest differ in eight listed ways | which of the two is right |
 
 Results at commit `508cdb1` on 2026-12-22, PyPy 3.11: 290 tests pass; a fresh clone passes
 288 and skips 2 that read fetched files (the capture is still compared by checksum). The
 checks can fail: 41 faults were put into copies of the code one at a time and every one was
-noticed (`78ec1bf`, 2026-12-07; no code has changed since). docs/status.md has every count.
+noticed (`78ec1bf`, 2026-12-07; no code has changed since). On 2026-12-30, 19 tests were added
+for rules a fault could still break unnoticed: a fresh clone now passes 307 (CPython 3.13). docs/status.md has every count.
 
 ```console
 python -m pytest -q                            # every test, about 10 s

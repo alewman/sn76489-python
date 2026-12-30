@@ -403,6 +403,23 @@ def test_each_stereo_bit_routes_one_channel_to_one_side(bit):
     assert max(pair[1 - side] for pair in samples) == 0.0
 
 
+@pytest.mark.parametrize("variant", ALL, ids=variant_id)
+def test_with_every_stereo_bit_set_both_sides_are_the_same(variant):
+    """S4 main-4: "1" enables, and the same four channels are on each side, so at $FF
+    (the power-on state, main-2) left and right are one signal. The other parts have no
+    such register: both sides carry every channel (spec 9.4, a choice)."""
+    psg = SN76489(variant, silent_start=True)
+    for channel in range(3):
+        write_tone(psg, channel, 3 + 2 * channel)
+    psg.write(0xE7)
+    for channel in range(4):
+        write_volume(psg, channel, 1 + 3 * channel)  # four levels, none of them full
+    psg.run(psg.variant.clocks_per_tick * 2000)
+    samples = psg.take_samples()
+    assert len({pair[0] for pair in samples}) == 16  # each channel seen on and off
+    assert [pair[1] for pair in samples] == [pair[0] for pair in samples]
+
+
 def test_the_stereo_register_is_all_ones_after_power_on():
     """S4 main-4 stars the "1" state of each bit; main-2: the star "Indicates the
     state after a power-on reset"."""
