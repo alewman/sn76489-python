@@ -10,7 +10,10 @@ listed. The unbroken copy is run first and must pass.
 
     python validation/faults.py
 
-Exit status 1 if the unbroken copy fails or any fault goes unnoticed by every rung.
+Noticed means that a named test failed. A copy the suite cannot be collected from (a fault that
+does not import) BREAKS, and one stopped at the time limit is NOT JUDGED: neither is noticed.
+
+Exit status 1 if the unbroken copy fails or any fault is not noticed.
 """
 
 from __future__ import annotations
@@ -81,8 +84,12 @@ FAULTS += tuple(
 )  # fmt: skip
 
 
-def run_tests(package_parent: Path, check_import: bool = False) -> tuple[bool, set[str]]:
-    """Run the suite against the package under ``package_parent``.
+LIMIT = 300  # seconds for one run of the suite, which takes a few
+
+
+def run_tests(package_parent: Path, check_import: bool = False) -> tuple[str, set[str]]:
+    """Run the suite against the package under ``package_parent``: what happened ("passed",
+    "failed", or "BREAKS ..." or "NOT JUDGED ...") and the test files with failures.
 
     PYTHONPATH comes before the editable install on the path, so the copy is what
     the tests import; ``check_import`` proves it once.
@@ -95,13 +102,21 @@ def run_tests(package_parent: Path, check_import: bool = False) -> tuple[bool, s
         )  # fmt: skip
         if str(package_parent) not in check.stdout:
             sys.exit(f"the copy at {package_parent} is not the package under test")
-    result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider",
-         "-o", "pythonpath=tests", "-rfE", "--tb=no"],
-        cwd=ROOT, env=environment, capture_output=True, text=True, check=False,
-    )  # fmt: skip
-    failed = set(re.findall(r"^(?:FAILED|ERROR) tests/(test_\w+\.py)", result.stdout, re.MULTILINE))
-    return result.returncode == 0, failed
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider",
+             "-o", "pythonpath=tests", "-rfE", "--tb=no"],
+            cwd=ROOT, env=environment, capture_output=True, text=True, check=False, timeout=LIMIT,
+        )  # fmt: skip
+    except subprocess.TimeoutExpired:
+        return f"NOT JUDGED (no result in {LIMIT} s)", set()
+    if result.returncode == 0:
+        return "passed", set()
+    failed = set(re.findall(r"^FAILED tests/(test_\w+\.py)", result.stdout, re.MULTILINE))
+    if result.returncode == 1 and failed:
+        return "failed", failed
+    last = (result.stdout + result.stderr).strip().splitlines()[-1:]
+    return f"BREAKS (pytest exit {result.returncode}: {' '.join(last)})", set()
 
 
 def make_copy(
@@ -122,27 +137,27 @@ def make_copy(
 
 
 def main() -> int:
-    passed, failed = run_tests(make_copy(0), check_import=True)
-    if not passed:
-        print(f"the unbroken copy fails: {sorted(failed)}")
+    verdict, failed = run_tests(make_copy(0), check_import=True)
+    if verdict != "passed":
+        print(f"the unbroken copy fails: {verdict} {sorted(failed)}")
         return 1
     print("unbroken copy: all tests pass\n")
     caught = dict.fromkeys(RUNGS, 0)
     unnoticed = []
     for index, (what, file, find, replacement, every) in enumerate(FAULTS, start=1):
-        passed, failed = run_tests(make_copy(index, file, find, replacement, every))
-        if not passed and not failed:
-            failed = set(RUNGS)  # the suite could not even be collected
+        verdict, failed = run_tests(make_copy(index, file, find, replacement, every))
         for name in failed:
             caught[name] += 1
         seen_by = ", ".join(RUNGS[name] for name in RUNGS if name in failed) or "NOBODY"
+        if verdict not in ("passed", "failed"):
+            seen_by = verdict
         if not failed:
             unnoticed.append(what)
         print(f"{index:2d}. {what}: {seen_by}")
     print()
     for name, rung in RUNGS.items():
         print(f"{rung} ({name}): notices {caught[name]} of {len(FAULTS)} faults")
-    print(f"unnoticed by every rung: {len(unnoticed)} {unnoticed if unnoticed else ''}")
+    print(f"not noticed: {len(unnoticed)} {unnoticed if unnoticed else ''}")
     return 1 if unnoticed else 0
 
 

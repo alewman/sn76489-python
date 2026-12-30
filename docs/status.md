@@ -38,6 +38,12 @@ Faults noticed, by file, of the 41 (2026-12-22, and the same on 2026-12-07): con
 13, provisional 16, TMS9919 10, save states 14 (each saved field left out of `load_state`, and
 two refusals dropped). Earlier runs: 22 of 22 on 2026-11-12, 27 of 27 on 2026-12-03.
 
+**The fault runner, 2026-12-30** (CPython 3.13.18, a fresh clone): `validation/faults.py` now calls
+a fault that does not import BREAKS and one that runs into the time limit NOT JUDGED; the first
+used to count as noticed by all seven files, and the second had no limit. The counts did not
+change: 41 of 41, by file as above. All tests: 296 passed (eight new, `tests/test_faults.py`), 2
+skipped.
+
 ## What has not been rerun, and why that is safe
 
 - The rows at `508cdb1`: since then one word of a comment in `src/` has changed (`variants.py`'s

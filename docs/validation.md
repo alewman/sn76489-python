@@ -226,8 +226,8 @@ PyPy 3.11, and what each run showed. Nothing here was run on CPython.
 | 3 | `tests/test_community.py` | 41 | 13 |
 | provisional and chosen behaviours | `tests/test_provisional.py` | 36 | 16 |
 
-`validation/faults.py` makes 22 copies of the package, each with one thing broken,
-and runs the suite against each. All 22 are noticed by at least one file. Four are
+`validation/faults.py` makes 41 copies of the package, each with one thing broken,
+and runs the suite against each. All 41 are noticed by at least one file. Four are
 noticed only by `test_provisional.py`: the discrete chip's tone value 0, the
 register latched at power-on, a new tone value restarting the count, and the test
 override being ignored. That is as it should be: no document above tier 5 speaks
