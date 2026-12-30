@@ -66,7 +66,9 @@ in logic. S6's history says the noise captured from both matched. The Master Sys
    4 to 6: "The register address is latched on the chip, so the data will continue
    going into the same register"; S3; S4; S6).
 2. A latch byte for a tone register replaces the low 4 bits of the 10-bit value and
-   leaves the high 6. **documented** (S1 section 6; S6, which adds that the value in
+   leaves the high 6. **documented** (S1 section 6, p. 4: F6 to F9 in the first byte, F0 to
+   F5 in the second, F0 the highest; section 4, p. 3: the second byte alone changes "the 6
+   most significant bits"; S6, which adds that the value in
    use changes at once and does not wait for the second byte: tier 3, Master
    System 2).
 3. A latch byte for an attenuation register sets all 4 bits. **documented** (S1, S3,
@@ -157,7 +159,8 @@ in logic. S6's history says the noise captured from both matched. The Master Sys
    gives the same as (N/32)/k with k = 16, 32, 64).
 2. In ticks: one shift every 32, 64 or 128 ticks. S6 describes this as a counter
    reloaded with $10, $20 or $40 whose output toggles, with a shift on each rising
-   edge; the two descriptions are the same.
+   edge; the two descriptions are the same. S1 names no edge: neither its noise section
+   (p. 2) nor its block diagram (figure 4, p. 9) says on which one the register shifts.
 3. At rate 11 the register shifts once for every full cycle of tone 2 (the third
    tone generator). **documented** (S1's block diagram takes the noise clock from
    tone generator 3 after its ÷2 stage; S4: "The noise frequency is (frequency TONE

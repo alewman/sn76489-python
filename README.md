@@ -95,7 +95,7 @@ Results at commit `508cdb1` on 2026-12-22, PyPy 3.11: 290 tests pass; a fresh cl
 288 and skips 2 that read fetched files (the capture is still compared by checksum). The
 checks can fail: 41 faults were put into copies of the code one at a time and every one was
 noticed (`78ec1bf`, 2026-12-07; no code has changed since). On 2026-12-30, 19 tests were added
-for rules a fault could still break unnoticed: a fresh clone now passes 307 (CPython 3.13). docs/status.md has every count.
+for rules a fault could still break unnoticed: a fresh clone now passes 317, with ten more for the fault runner and the fetch script. docs/status.md has every count.
 
 ```console
 python -m pytest -q                            # every test, about 10 s

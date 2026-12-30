@@ -45,7 +45,8 @@ change: 41 of 41, by file as above. All tests: 296 passed (eight new, `tests/tes
 skipped. Two more came later that day (`tests/test_fetch_references.py`: a download that was cut
 short is not kept).
 
-**Nineteen more tests, 2026-12-30** (CPython 3.13.18, no `reference/`): 307 pass, 2 skipped; lint and
+**Nineteen more tests, 2026-12-30** (CPython 3.13.18, no `reference/`): 307 pass, 2 skipped,
+before the ten tests above were beside them (317 with them); lint and
 format clean; `src/` unchanged. Every one-token fault the maker finds in `src/` was tried, 343: the
 288 tests before noticed 329, the 307 notice 341, and the two left change nothing a caller can see.
 Most of what was missed was on the right-hand side: a channel added wrongly there, or under the Mega
