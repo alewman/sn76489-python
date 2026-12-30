@@ -3,7 +3,7 @@
 
 > **Lineage:** **sn76489-python** → sn76489-rust · boards: sms-python, colecovision-python,
 > megadrive-python, segacd-python, ti99-python · fixes start here and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> family charter
 
 [![CI](https://github.com/alewman/sn76489-python/actions/workflows/ci.yml/badge.svg)](https://github.com/alewman/sn76489-python/actions/workflows/ci.yml)
 
