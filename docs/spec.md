@@ -20,6 +20,7 @@ sections 12 and 13.
 | Name in `api.md` | Part | Machines |
 |---|---|---|
 | `SN76489AN` | The discrete TI chip | SG-1000, SC-3000 (S6, S10) |
+| `SN76489A`, `SN76496`, `SN76496A` | Aliases of `SN76489AN`: the same data under TI's other names (S1, S2; section 17, added 2026-12-30) | arcade boards, IBM PCjr |
 | `SEGA_VDP_PSG` | The PSG inside the Master System's VDP | Mark III, Master System 1 and 2 (S6, S11) |
 | `GAME_GEAR_PSG` | The same with a stereo register | Game Gear (S4, S11) |
 | `YM7101_PSG` | The PSG inside the Mega Drive's VDP | Mega Drive, Genesis (S5, S6, S16) |
@@ -372,6 +373,7 @@ change the board makes, not a PSG behaviour.
 | C9 | S6's download label against its own text and the data | The file "Sega VDP white noise" is the 15-stage TI sequence | the text; the file is set aside |
 | C10 | S26's block diagram against S26's schematic, S19 | The TI-99/4A's sound chip: TMS9919, or SN94624 | one part, both names (section 16) |
 | C11 | S25 against S1 and what TI BASIC writes | The noise byte's bit 2: S25 says "T = 0 for white, 1 for periodic noise"; S1's feedback bit is 1 for white | S1 (section 16.7) |
+| C12 | S2's Table 3 against S1's and S2's own formulas | The SN76496's fixed noise rates: N/64, N/128, N/256 as printed, or N/512, N/1024, N/2048 | S1's (section 17.4) |
 
 ## 13. Unknowns
 
@@ -393,6 +395,7 @@ change the board makes, not a PSG behaviour.
 | U14 | The register latched at power-on | C8 | A cartridge whose first write is a data byte, and a recording |
 | U15 | What the Mega Drive's test bits do to the waveform | S15 | A recording with the override on |
 | U16 | How long the TMS9919 holds READY after a write | the discrete chip's 32 clocks of 3.58 MHz (S1), the same time at 447 kHz; S19 | A logic analyser on a TI-99/4A's READY line during a sound write |
+| U18 | Whether the SN76496's noise sequence, tone value 0 and power-on state are really the SN76489AN's | S2's "replacement ... in all applications" | A recording of an SN76496's white noise by Kortink's method |
 | U17 | The TMS9919's noise register, tone value 0 and power-on state | the discrete chip's (S9, S19) | A recording of a TI-99/4A's white noise by Kortink's method |
 
 Nearly all of these can be answered by recordings from one real console. See
@@ -555,3 +558,37 @@ S26, tier 2), read in ti99-python's reference tree, and MAME (S19, tier 5).
    (emulator tier). Either S25's line is reversed or the TMS9919 inverts the bit;
    TI BASIC's manual, which names its codes, is not in hand. The variant keeps S1's
    reading: **unsettled**.
+
+## 17. TI's other names: SN76489A, SN76496, SN76496A, SN76494 (added 2026-12-30)
+
+Asked: which rows do the SN76489A and the SN76496 need? None of their own. Both are the
+SN76489AN's data; `variants.py` gives them as aliases. The pages are S1 and S2, read as
+page images.
+
+1. **SN76489A = SN76489AN. documented.** S1, headed "SN 76489 AN", compares another part
+   with it in one footnote on its first page and calls it SN76489A in the first sentence
+   and SN76489AN in the next. The N is TI's letter for the plastic dual-in-line package (S2
+   heads its pin drawing "N DUAL-IN-LINE PACKAGE"). Nothing in S1 or S2 describes an
+   SN76489 without the A, or says what the A changed.
+2. **SN76496 = the SN76489A with an audio input. documented** (S2, page 4-37). "Either of
+   these devices may also be used as a replacement for the SN76489A in all applications if
+   pin 9 is left open or grounded"; pin 9 is "N.C." on the SN76489AN (S1) and AUDIO IN here.
+   The numbers agree with S1's: f = N / 32n (page 4-40), up to 4 MHz, 32 clock cycles a
+   write with READY low (4-42), the same attenuation and feedback tables (4-41). The SN76496A
+   is "interchangeable" with the SN76496 (4-37). AUDIO IN is summed in the output amplifier
+   with the four channels (4-41), so a board that uses it adds it to this core's levels.
+3. **What S2 does not say.** The noise register's length and taps, tone value 0, a data byte
+   to attenuation or noise, and the power-on state are not in S1 either. That the SN76496
+   shares them rests on "in all applications": **provisional** (D15, U18).
+4. **C12.** S2's Table 3 prints one set of noise rates, N/64, N/128 and N/256, without
+   naming a part. They fit the SN76494 only, whose clock is not divided by eight; S1
+   prints N/512, N/1024 and N/2048 for the SN76489AN, eight times as much, and S2's own
+   tone formulas for its two parts differ by the same eight. This spec takes S1's for
+   the SN76496.
+5. **SN76494 is not the same data**, and has no row because no machine of the family has
+   one. Should one appear: the divide-by-eight stage is left out, so `clocks_per_tick=2`;
+   f = N / 4n; up to 500 kHz; 4 clock cycles a write (S2 4-37, 4-40, 4-42; S1's footnote says
+   the same of the "SN76494N"). **documented.** Those are the very values the `TMS9919` row
+   has by arithmetic (section 16): TI did make such a part, and its 4 clocks of READY are
+   printed. That makes D14's `ready_clocks=4` likelier; that the SN94624 is this part under
+   another number is a **hypothesis** no page in hand states.

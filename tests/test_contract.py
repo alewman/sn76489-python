@@ -59,6 +59,9 @@ def test_the_names_api_md_lists_are_the_public_surface():
             "YM7101_PSG",
             "TMS9919",
             "SN94624",
+            "SN76489A",
+            "SN76496",
+            "SN76496A",
         ]
     )
     assert CLOCKS_PER_SAMPLE == 16  # spec 4.1, 4.3

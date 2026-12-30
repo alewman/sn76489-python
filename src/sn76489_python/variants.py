@@ -118,6 +118,20 @@ SN76489AN = PSGVariant(
     ready_clocks=32,
 )
 
+#: The same part without its package letter: TI's data sheet "SN 76489 AN" says SN76489A
+#: and SN76489AN of one chip in one footnote (documented: spec section 17.1).
+SN76489A = SN76489AN
+
+#: The later part with an audio input on pin 9: "a replacement for the SN76489A in all
+#: applications if pin 9 is left open or grounded" (documented: spec 17.2, TI's data sheet
+#: D2801). The same 4 MHz clock, N / 32n and 32 clocks a write. What comes in on pin 9 is
+#: added after the generators, so it is the board's to mix. Its noise sequence, tone value 0
+#: and power-on state are the SN76489AN's by that sentence only: PROVISIONAL (D15, U18).
+SN76496 = SN76489AN
+
+#: "The SN76494A and SN76496A are interchangeable with the SN76494 and SN76496" (spec 17.2).
+SN76496A = SN76496
+
 #: The PSG inside the Mark III's and Master System's VDP.
 SEGA_VDP_PSG = PSGVariant("Sega VDP PSG", lfsr_bits=16, white_noise_taps=0x0009)
 

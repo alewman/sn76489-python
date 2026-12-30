@@ -53,6 +53,11 @@ Most of what was missed was on the right-hand side: a channel added wrongly ther
 Drive's override, passed. `validation/faults.py`: 41 of 41, as before.
 Tests by file now: `test_manuals.py` 130, `test_provisional.py` 48, `test_state.py` 47, the others as above.
 
+**TI's other names, 2026-12-30** (CPython 3.14, no `reference/`): `SN76489A`, `SN76496` and
+`SN76496A` are aliases of `SN76489AN` (spec section 17). 329 pass, 2 skipped (12 new,
+`tests/test_ti_names.py`); `validation/faults.py`: 43 of 43 (two new, one for each new name);
+`validation/mame_names.py`: MAME's SN76489A and SN76496 identical on three seeds.
+
 ## What has not been rerun, and why that is safe
 
 - The rows at `508cdb1`: since then one word of a comment in `src/` has changed (`variants.py`'s

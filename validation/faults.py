@@ -35,6 +35,7 @@ RUNGS = {
     "test_community.py": "rung 3",
     "test_provisional.py": "provisional",
     "test_tms9919.py": "TI-99/4A",
+    "test_ti_names.py": "TI's other names",
     "test_state.py": "save states",
 }
 
@@ -66,6 +67,8 @@ FAULTS: tuple[tuple[str, str, str, str, bool], ...] = (
     ("TMS9919: divide by 4", "variants.py", "    clocks_per_tick=2,", "    clocks_per_tick=4,", False),
     ("TMS9919: READY the discrete chip's 32 clocks", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=32,\n)", False),
     ("TMS9919: Sega's noise taps", "variants.py", "    ready_clocks=4,\n)", "    ready_clocks=4,\n    white_noise_taps=0x0009,\n)", False),
+    ("SN76496: the part without the divide-by-eight", "variants.py", "SN76496 = SN76489AN\n", "SN76496 = replace(SN76489AN, clocks_per_tick=2)\n", False),
+    ("SN76489A: Sega's part", "variants.py", "SN76489A = SN76489AN\n", "SN76489A = PSGVariant(\"x\", 16, 9)\n", False),
     ("the core ignores the variant's prescaler", "chip.py", "divmod(total, self.variant.clocks_per_tick)", "divmod(total, CLOCKS_PER_SAMPLE)", False),
     ("save states: another part's state taken", "chip.py", "        if state.get(\"variant\") != self.variant.name:\n", "        if False:\n", False),
     ("save states: a short list taken", "chip.py", "                if type(value) is not list or len(value) != len(current):\n", "                if type(value) is not list:\n", False),

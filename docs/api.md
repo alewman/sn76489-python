@@ -7,7 +7,8 @@ this core through it.
 ```python
 from sn76489_python import (
     SN76489, PSGVariant, CLOCKS_PER_SAMPLE,
-    SN76489AN,      # the discrete TI part: SG-1000, SC-3000
+    SN76489AN,      # the discrete TI part: SG-1000, SC-3000 (aliases SN76489A, SN76496,
+                    # SN76496A: spec section 17; SN76489A, SN76496 and SN76496A import too)
     SEGA_VDP_PSG,   # inside the Master System's VDP
     GAME_GEAR_PSG,  # the Game Gear's, with stereo
     YM7101_PSG,     # inside the Mega Drive's VDP

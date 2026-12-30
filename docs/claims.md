@@ -35,6 +35,7 @@ match hardware; that the core equals any other emulator.
 | 16 | Sega's Master System parts start silent with zeroed registers [10.2] | S6, hedged in the source | 3 | `test_community.py` |
 | 17 | The discrete chip is not silent at power-on [10.4] | MacDonald's SC-3000H notes (S10) | 3 | `test_community.py` |
 | 18 | `TMS9919` (= `SN94624`): a tone value N is a cycle of 4N input clocks, so at GROMCLK (447,443 Hz) f = 111,860.8 / N, TI's "N = 111860 / f", for N = 1 to 1023; fed one eighth of the SN76489AN's clock it gives the SN76489AN's output level for level [16.2] | TI's GPL Programmer's Guide (S25), TI's console schematic (S26) | 2 | `test_tms9919.py` (2026-12-03) |
+| 19 | `SN76489A`, `SN76496`, `SN76496A` are the SN76489AN's data: f = N / 32n, 32 clocks a write, the same attenuation and feedback tables [17] | TI's data sheets S1 and S2 | 2 | `test_ti_names.py` (2026-12-30) |
 
 ## Provisional: decisions, not evidence
 
@@ -50,6 +51,7 @@ nothing about hardware.
 | P5 | A data byte reaches attenuation and noise on the discrete chip | MAME | 5 |
 | P6 | `write_test`: bit 9 enables, bits 11-10 choose the channel whose level replaces all four outputs (D7) | one paragraph on Plutiedev, hardware not named | 3, untested |
 | P8 | `TMS9919` holds READY 4 input clocks, the discrete chip's 8.94 us; its noise, tone value 0, data bytes and power-on are the discrete chip's (D14) | the interchangeable fitting of S26; MAME (S19) agrees | 5 |
+| P9 | The `SN76496`'s noise sequence, tone value 0, data bytes and power-on state are the SN76489AN's (D15) | TI's "replacement for the SN76489A in all applications" (S2), which names none of them | 2, by implication |
 | P7 | Sample playback (a channel at tone value 0 or 1) averages half the channel's level | follows from claim 4 and P1 | as those |
 
 ## Choices: nothing speaks to them

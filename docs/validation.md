@@ -427,3 +427,24 @@ Added for colecovision-python's save states (docs/api.md, "Save states"), on PyP
   noticed by `test_state.py` alone.
 - The judge is the chip itself (a run against the same run through a state): it says the
   state is complete, nothing about the hardware.
+
+---
+
+# TI's other names (2026-12-30)
+
+`SN76489A`, `SN76496` and `SN76496A` became aliases of `SN76489AN` (spec section 17, decision
+D15). `src/` changed by those three names only.
+
+- `tests/test_ti_names.py`, 12 tests, from TI's data sheets S1 and S2.
+- **MAME's three devices, run (`validation/mame_names.py`), a detector.** The same random
+  writes (198, 208 and 235 bytes, three seeds) at the same clock counts to MAME 0.285's
+  SN76489A (`starjack`), SN76496 (`ibmpcjr`) and SN76489 (`mrdo`), and each device's own output
+  read before mixing: the SN76489A and the SN76496 gave the same level at all 1,240,000 points
+  of every seed. MAME's SN76489 differs: its output is negative, and after a noise write its
+  first pulse comes two shifts earlier. So MAME, too, has one chip under these two names, and
+  a different one under "SN76489". No TI page in hand describes that one.
+- Where the first pulse after a noise write falls stays open (C5, U7). At rate 0, the write
+  3,000 clock pairs after power-on: 481 ticks after it in MAME's SN76489A and SN76496, 417 in
+  its SN76489, 425 in this core (32 ticks a shift; the dividers' starting phases differ too,
+  U10). From the first pulse on, the pulse lengths of all three and of this core are the same at rates 0, 1 and 2, white
+  and periodic (up to 2,308 runs of equal level compared).

@@ -24,7 +24,8 @@ emulator: this is one chip, and it produces numbers, not sound.
 **Works.** Five parts, each a record of data: `SN76489AN` (the TI chip of the SG-1000 and
 SC-3000), `SEGA_VDP_PSG` (Mark III, Master System), `GAME_GEAR_PSG` (with the stereo
 register), `YM7101_PSG` (Mega Drive, with its test bits) and `TMS9919`, also named `SN94624`
-(the TI-99/4A's). The write protocol, tones, both kinds of noise, the 2 dB volume steps and
+(the TI-99/4A's). TI's SN76489A and SN76496 are the first of these under other names, and import
+as such. The write protocol, tones, both kinds of noise, the 2 dB volume steps and
 save states are there. Output is a left and right level for each tick of the chip's divider.
 
 **Not here.** Everything after the chip's output pin: the console's filter and mixer, volts,
