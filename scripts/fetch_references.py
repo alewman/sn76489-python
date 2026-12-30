@@ -11,8 +11,9 @@ and by the SHA-256 of the bytes. Nothing fetched here is committed or shipped.
     python scripts/fetch_references.py --local    also check the files cited in place
                                                   from sms-python and megadrive-python
 
-A file whose bytes do not match its pin is left where it is, reported, and the
-script exits 1. Nothing is ever deleted or overwritten: move a bad file into
+A download that is cut short, or whose bytes do not match its pin, is reported and
+not kept. A file already there that does not match is left where it is and reported.
+Either way the script exits 1. Nothing is ever deleted or overwritten: move a bad file into
 trash/ by hand and run again.
 
 What is deliberately NOT fetched (docs/phase0.md, "Sources not read"):
@@ -30,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import os
 import socket
 import sys
@@ -326,13 +328,21 @@ def prefer_ipv4() -> None:
 
 
 def download(pin: Pin, destination: Path) -> None:
+    """Fetch ``pin`` beside ``destination`` and rename it there once its bytes match."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(pin.url, headers={"User-Agent": USER_AGENT})
     partial = destination.with_name(destination.name + ".part")
-    with urllib.request.urlopen(request, timeout=120) as response, partial.open("wb") as out:
-        for block in iter(lambda: response.read(1 << 20), b""):
-            out.write(block)
-    partial.rename(destination)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response, partial.open("wb") as out:
+            for block in iter(lambda: response.read(1 << 20), b""):
+                out.write(block)
+        # read(n) does not raise when the connection drops: only the pin shows a cut file.
+        actual = sha256_of(partial)
+        if actual != pin.sha256:
+            raise OSError(f"cut short or changed; pinned {pin.sha256}, fetched {actual}")
+        partial.rename(destination)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -357,7 +367,7 @@ def main() -> int:
                 continue
             try:
                 download(pin, destination)
-            except OSError as error:
+            except (OSError, http.client.HTTPException) as error:
                 print(f"FAILED   {pin.path}: {error}")
                 missing += 1
                 continue

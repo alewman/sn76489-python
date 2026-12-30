@@ -42,7 +42,8 @@ two refusals dropped). Earlier runs: 22 of 22 on 2026-11-12, 27 of 27 on 2026-12
 a fault that does not import BREAKS and one that runs into the time limit NOT JUDGED; the first
 used to count as noticed by all seven files, and the second had no limit. The counts did not
 change: 41 of 41, by file as above. All tests: 296 passed (eight new, `tests/test_faults.py`), 2
-skipped.
+skipped. Two more came later that day (`tests/test_fetch_references.py`: a download that was cut
+short is not kept).
 
 ## What has not been rerun, and why that is safe
 
