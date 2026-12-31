@@ -37,6 +37,7 @@ RUNGS = {
     "test_tms9919.py": "TI-99/4A",
     "test_ti_names.py": "TI's other names",
     "test_state.py": "save states",
+    "test_steps.py": "random states",
 }
 
 # (what is broken, file, text to find, replacement, every occurrence?)
