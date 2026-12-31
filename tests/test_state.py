@@ -125,6 +125,23 @@ def test_loading_drops_the_levels_not_yet_taken():
     assert psg.take_samples() == []
 
 
+@pytest.mark.parametrize("channel", range(3))
+def test_a_loaded_counter_at_zero_falls_due_alone(channel):
+    """spec 5.1: each generator counts its own counter and toggles when that one is at zero.
+    A chip that runs never shows a zero beside counters still counting; a state can."""
+    psg = SN76489(SEGA_VDP_PSG)
+    saved = psg.save_state()
+    saved["tone"] = [9, 9, 9]
+    saved["counters"] = [5, 5, 5]
+    saved["counters"][channel] = 0
+    psg.load_state(saved)
+    psg.run(16)
+    after = [4, 4, 4]
+    after[channel] = 9
+    assert psg.counters == after
+    assert psg.outputs == [int(tone != channel) for tone in range(3)]
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -136,8 +153,19 @@ def test_loading_drops_the_levels_not_yet_taken():
         lambda s: s.update(noise="7"),
         lambda s: s.update(tone=7),
         lambda s: s.update(tone=[1, "2", 3]),
+        lambda s: s.update(counters=[1, None, 3]),
     ],
-    ids=["version", "variant", "missing", "extra", "length", "kind", "not-a-list", "in-a-list"],
+    ids=[
+        "version",
+        "variant",
+        "missing",
+        "extra",
+        "length",
+        "kind",
+        "not-a-list",
+        "in-a-list",
+        "none",
+    ],
 )
 def test_a_state_that_does_not_fit_is_refused_before_anything_changes(change):
     source = SN76489(SN76489AN)

@@ -51,7 +51,14 @@ format clean; `src/` unchanged. Every one-token fault the maker finds in `src/` 
 288 tests before noticed 329, the 307 notice 341, and the two left change nothing a caller can see.
 Most of what was missed was on the right-hand side: a channel added wrongly there, or under the Mega
 Drive's override, passed. `validation/faults.py`: 41 of 41, as before.
-Tests by file now: `test_manuals.py` 130, `test_provisional.py` 48, `test_state.py` 47, the others as above.
+Tests by file then: `test_manuals.py` 130, `test_provisional.py` 48, `test_state.py` 47, the others as above.
+
+**Four more tests, 2026-12-31**: whole lines left out, one name for another and two arguments exchanged
+were tried on the commit before the divider trial, all 565 the maker finds: the tests missed 29, with
+the new ones 23, and those change no level and no state on any of the five parts (one drops `__all__`
+from `chip.py`). What was missed: a list in a save state that holds something not an integer, and a
+loaded tone counter at zero beside others still counting. Then one closing draw of 200 of all four kinds
+(seed 20270102, same commit): 193 noticed, 4 missed (they change nothing either), 3 stop the import.
 
 **TI's other names, 2026-12-30** (CPython 3.14, no `reference/`): `SN76489A`, `SN76496` and
 `SN76496A` are aliases of `SN76489AN` (spec section 17). 329 pass, 2 skipped (12 new,
