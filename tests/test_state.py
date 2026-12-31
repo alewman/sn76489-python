@@ -135,8 +135,9 @@ def test_loading_drops_the_levels_not_yet_taken():
         lambda s: s.update(volume=[0, 0, 0]),
         lambda s: s.update(noise="7"),
         lambda s: s.update(tone=7),
+        lambda s: s.update(tone=[1, "2", 3]),
     ],
-    ids=["version", "variant", "missing", "extra", "length", "kind", "not-a-list"],
+    ids=["version", "variant", "missing", "extra", "length", "kind", "not-a-list", "in-a-list"],
 )
 def test_a_state_that_does_not_fit_is_refused_before_anything_changes(change):
     source = SN76489(SN76489AN)
