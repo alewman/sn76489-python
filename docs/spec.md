@@ -394,7 +394,7 @@ change the board makes, not a PSG behaviour.
 | U13 | The discrete chip's exact state at a cold start | S10, S19 | A recording of an SC-3000 from cold; it may differ from chip to chip |
 | U14 | The register latched at power-on | C8 | A cartridge whose first write is a data byte, and a recording |
 | U15 | What the Mega Drive's test bits do to the waveform | S15 | A recording with the override on |
-| U16 | How long the TMS9919 holds READY after a write | the discrete chip's 32 clocks of 3.58 MHz (S1), the same time at 447 kHz; S19 | A logic analyser on a TI-99/4A's READY line during a sound write |
+| U16 | How long the TMS9919 holds READY after a write | the discrete chip's 32 clocks of 3.58 MHz (S1), the same time at 447 kHz; S2's 4 clocks for the SN76494, the same design by its description; S19 | A logic analyser on a TI-99/4A's READY line during a sound write |
 | U18 | Whether the SN76496's noise sequence, tone value 0 and power-on state are really the SN76489AN's | S2's "replacement ... in all applications" | A recording of an SN76496's white noise by Kortink's method |
 | U17 | The TMS9919's noise register, tone value 0 and power-on state | the discrete chip's (S9, S19) | A recording of a TI-99/4A's white noise by Kortink's method |
 
@@ -528,6 +528,10 @@ S26, tier 2), read in ti99-python's reference tree, and MAME (S19, tier 5).
    as "N = 111860 / f" (S25, appendix C), which is 447,443 / 4N: a cycle of 4N
    input clocks, where the SN76489's is 32N (section 5.2). The chip's own tick
    rate is the same on either fitting, 223,722 Hz. S19 agrees (emulator tier).
+   TI's data sheet for the SN76494 and SN76496 describes the same pair of designs
+   (S2, page 4-37): the SN76494, for clocks up to 500 kHz, is the SN76496 with 'a
+   "divide-by-eight" stage' deleted; its tones are N/4n (4-40) and its noise shifts
+   at N/64, N/128 and N/256 (4-41). S2 does not name the SN94624.
 3. **Everything else is the discrete chip's**: the register map and write
    protocol (S25 appendix C prints the same byte formats, section 2), the 2 dB
    attenuation with 1111 off ("A=1111 = 30 db = off", S25), the noise byte "1110
@@ -541,7 +545,9 @@ S26, tier 2), read in ti99-python's reference tree, and MAME (S19, tier 5).
    the GROMs' (S26, "SOUND RDY"), so a write stalls the CPU. **documented.** How
    long: the discrete chip's "about 32" clocks of 3.58 MHz (section 3.8) last
    8.94 us; the SN94624, fitted in the same socket, is taken to hold READY for
-   the same time, `ready_clocks = 4` at 447 kHz. **provisional** (D14, U16). S19
+   the same time, `ready_clocks = 4` at 447 kHz. S2 gives that number for the
+   SN76494: "approximately 4 clock cycles", against 32 for the SN76496 (4-42).
+   **documented** for that part, **provisional** for this one (D14, U16). S19
    holds it 4 input clocks on both parts' clocks (emulator tier); MAME 0.285's
    TI-99/4A holds the CPU 28 clocks of 3 MHz on a sound write (ti99-python's
    gate, a detector reading: 9.3 us).

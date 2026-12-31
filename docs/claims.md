@@ -50,7 +50,7 @@ nothing about hardware.
 | P4 | Tone 0 is latched at power-on (D6) | Maxim's 2003 text; MAME says otherwise | 3, disputed |
 | P5 | A data byte reaches attenuation and noise on the discrete chip | MAME | 5 |
 | P6 | `write_test`: bit 9 enables, bits 11-10 choose the channel whose level replaces all four outputs (D7) | one paragraph on Plutiedev, hardware not named | 3, untested |
-| P8 | `TMS9919` holds READY 4 input clocks, the discrete chip's 8.94 us; its noise, tone value 0, data bytes and power-on are the discrete chip's (D14) | the interchangeable fitting of S26; MAME (S19) agrees | 5 |
+| P8 | `TMS9919` holds READY 4 input clocks, the discrete chip's 8.94 us; its noise, tone value 0, data bytes and power-on are the discrete chip's (D14) | READY: TI's 4 clocks for the SN76494 (S2, 4-42), whose design is described alike. The rest: the interchangeable fitting of S26; MAME (S19) agrees | READY 2, for the sister part; the rest 5 |
 | P9 | The `SN76496`'s noise sequence, tone value 0, data bytes and power-on state are the SN76489AN's (D15) | TI's "replacement for the SN76489A in all applications" (S2), which names none of them | 2, by implication |
 | P7 | Sample playback (a channel at tone value 0 or 1) averages half the channel's level | follows from claim 4 and P1 | as those |
 

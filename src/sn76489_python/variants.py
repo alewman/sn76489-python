@@ -148,8 +148,9 @@ YM7101_PSG = PSGVariant("YM7101 PSG", lfsr_bits=16, white_noise_taps=0x0009, tes
 #: statements (the schematic's 447 kHz against 3.58 MHz for the SN76489, and the
 #: GPL Programmer's Guide's N = 111860 / f), and MAME's note "the same as SN76489
 #: but lacks the /8 divider" (emulator tier) agrees. READY is the discrete chip's
-#: 32 clocks of 3.58 MHz held for the same time, 4 clocks of 447 kHz: PROVISIONAL
-#: (D14, U16). Noise, tone value 0 and power-on are the discrete chip's:
+#: 32 clocks of 3.58 MHz held for the same time, 4 clocks of 447 kHz, and TI's figure
+#: for the SN76494, which also lacks the divide-by-eight (S2, 4-42): PROVISIONAL for
+#: this part (D14, U16). Noise, tone value 0 and power-on are the discrete chip's:
 #: PROVISIONAL (D14, U17; no source on the SN94624's own).
 TMS9919 = replace(
     SN76489AN,
