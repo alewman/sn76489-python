@@ -14,6 +14,7 @@ learned from its output.
     python validation/closed_box.py --list     name the streams
     python validation/closed_box.py NAME ...   run some
     python validation/closed_box.py --sweeps   the timing and test-bit tables as well
+    python validation/closed_box.py --divider fitted   the stand-in's behaviour 4 too
 
 Three normalisations are applied, all measured from the model's output:
 
@@ -49,7 +50,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 sys.path.insert(0, str(ROOT / "validation"))
 
-from as_observed import AsObserved
+from as_observed import AsFitted, AsObserved
 
 from sn76489_python import CLOCKS_PER_SAMPLE, SN76489, YM7101_PSG
 
@@ -258,7 +259,7 @@ def differing_ticks(ours: list[float], theirs: list[float]) -> list[int]:
     return [k for k in range(min(len(ours), len(theirs))) if abs(ours[k] - theirs[k]) > TOLERANCE]
 
 
-def compare(stream: Stream, variant) -> dict:
+def compare(stream: Stream, variant, stand_in=AsObserved) -> dict:
     ours, registers = core_ticks(stream, variant)
     theirs = model_ticks(stream)
     differing = differing_ticks(ours, theirs)
@@ -272,7 +273,7 @@ def compare(stream: Stream, variant) -> dict:
     if any(kind == "t" for _, kind, _ in stream[0]):
         result["stand-in"] = None  # the stand-in says nothing about the test bits
     else:
-        observed, _ = core_ticks(stream, variant, AsObserved)
+        observed, _ = core_ticks(stream, variant, stand_in)
         result["stand-in"] = len(differing_ticks(observed, theirs))
     return result
 
@@ -362,7 +363,14 @@ def main() -> int:
     parser.add_argument("names", nargs="*", help="streams to run (default: all)")
     parser.add_argument("--list", action="store_true", help="name the streams and stop")
     parser.add_argument("--sweeps", action="store_true", help="also print the timing tables")
+    parser.add_argument(
+        "--divider",
+        choices=("core", "fitted"),
+        default="core",
+        help="the stand-in's noise divider during rate 3: the core's, or fitted to the model",
+    )
     args = parser.parse_args()
+    fitted = args.divider == "fitted"
 
     table = streams()
     if args.list:
@@ -384,7 +392,7 @@ def main() -> int:
     print("\nStreams: the level at every tick, the model's levels given to the core.")
     print("'stand-in' is validation/as_observed.py: the core with three timing changes.")
     for name in names:
-        result = compare(table[name], variant)
+        result = compare(table[name], variant, AsFitted if fitted else AsObserved)
         stand_in = result["stand-in"]
         note = (
             "stand-in not applicable"

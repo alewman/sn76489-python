@@ -342,7 +342,7 @@ All of these at every tick of their streams:
 | 3 | **A write to a tone value or to the noise control reaches the model's generators one tick later** than the core applies it. After a noise write the model's output keeps its old bit for one more tick, and a shift on that tick is lost to the restart | one tick (16 clocks) | No source speaks to it. Open: U7, U9 |
 | 4 | **At noise rate 3 the model shifts one tick after the third tone rises**; the core shifts on the tick it rises. Both shift on the rising edge, so the core's choice for U6 agrees | one tick | No. The manuals say the tone's output is the clock, not when within a tick. Open: U6 |
 | 5 | The fixed-rate noise divider behaves as in difference 2 when the rate changes | up to one divider period | As 2 |
-| 6 | **Leaving noise rate 3 for a fixed rate**: the model's first shifts afterwards fall at a different phase from the core's and from the stand-in's. Seventeen accounts of what the divider does during rate 3 were tried against the output; the best fitted 29 of 60 trials | within one divider period, once per transition | Not characterised. The core's own rule here (the divider stands still during rate 3) is a choice. Open |
+| 6 | **Leaving noise rate 3 for a fixed rate**: the model's first shifts afterwards fall at a different phase from the core's and from the stand-in's. Seventeen accounts of what the divider does during rate 3 were tried against the output; the best fitted 29 of 60 trials. A later one fits (2026-12-30, below) | within one divider period, once per transition | No: TI's block diagram does not say (spec section 15). The core's own rule here (the divider stands still during rate 3) is a choice. Open: U19 |
 | 7 | **Test override.** With bit 9 of its test input set the model's output is a held level: the chosen channel's volume level minus 3.177 (in units where one channel at full volume is 1.0). The core gives four times the chosen channel's level. Both are constant, follow the chosen channel's attenuation and ignore the square waves; bits 11-10 choose the channel in both, and no other bit of the 16 changes the model's output | a factor of four in the size of the level steps, and an offset | Partly. Plutiedev's paragraph gives the bits and "replaced with the volume level of one of them"; it does not say whether one level or four are heard. Open: U15. The core keeps the literal reading (D7) |
 | 8 | **Sub-tick write timing.** Over 64 consecutive clocks: an attenuation write in the last clock of the core's tick, or a noise write in its last five, can count for the tick after in the model. Tone writes showed no such window | under one tick | No source. Open: U9 |
 
@@ -350,6 +350,33 @@ Differences 2 to 5 together account for every tick of every stream outside the
 test bits and transition 6: the stand-in with those behaviours equals the model on
 43 streams, including four random streams of up to 400 writes each (about 75,000
 ticks apiece).
+
+**TI's divider tried and not kept; difference 6 fitted (2026-12-30).** TI's block
+diagrams (S1 figure 4, S2 page 4-37) draw a fixed divide-by-16 without a control
+input, then a divide-by-2/4/8, then the rate selector. What the second divider does at
+a rate change and at rate 3 is not drawn, so two readings were built, in the core and
+in the stand-in: a second divider that takes a new rate at the next output of the
+divide-by-16 and divides by 8 at rate 3; and one free-running chain of which the rate
+picks a tap. The counts are of the 47 streams without test bits; the 4 test-override
+streams are left over under every rule.
+
+| Fixed-rate divider | Core equals the model | Stand-in equals it | Left over of all 51 |
+|---|---|---|---|
+| the core's: finishes its count, stands still at rate 3 | 19 | 43 | 8 |
+| TI's, a second divider of its own | 15 | 41 | 10 |
+| TI's, taps on one chain | 15 | 35 | 16 |
+| the core's, and in the stand-in the fitted rule (`--divider fitted`) | 19 | 45 | 6 |
+
+Neither reading explains any of the four random streams of difference 6, and both lose
+streams the core's rule explains, so neither is in the repository. This is one model of
+Sega's part: it says nothing against TI's drawing of TI's chip.
+
+The fitted rule (FITTED to the model's output, behaviour 4 of `as_observed.py`, off by
+default): while rate 3 is chosen the divider's output turns over on every tick, so the
+phase afterwards depends on whether rate 3 lasted an odd or an even number of ticks. It
+matched 60 of 60 random trials of leaving rate 3 (a scratch run, not in the
+repository). It makes two of the four streams equal at every tick and leaves one tick in
+each of the others, the first after a noise write; why is open. Open: U19.
 
 **The core was not changed to match the model** in any of these. Two things were
 taken from running it, both said above: the starting phase (a choice either way),

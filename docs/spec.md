@@ -397,6 +397,7 @@ change the board makes, not a PSG behaviour.
 | U16 | How long the TMS9919 holds READY after a write | the discrete chip's 32 clocks of 3.58 MHz (S1), the same time at 447 kHz; S2's 4 clocks for the SN76494, the same design by its description; S19 | A logic analyser on a TI-99/4A's READY line during a sound write |
 | U18 | Whether the SN76496's noise sequence, tone value 0 and power-on state are really the SN76489AN's | S2's "replacement ... in all applications" | A recording of an SN76496's white noise by Kortink's method |
 | U17 | The TMS9919's noise register, tone value 0 and power-on state | the discrete chip's (S9, S19) | A recording of a TI-99/4A's white noise by Kortink's method |
+| U19 | What the fixed-rate noise divider does while rate 3 is chosen | TI's block diagram: a divide-by-16 without a control input (section 15) | A recording of a real chip leaving rate 3 for a fixed rate after odd and even numbers of ticks. The first shift afterwards comes at the same distance whatever the number if the divider stands still, on the divide-by-16's own grid if that never stops, and by odd or even alone if the output turns over on every tick (the closed box) |
 
 Nearly all of these can be answered by recordings from one real console. See
 decision D8 in [provenance.md](provenance.md).
@@ -479,7 +480,7 @@ taken, the value is data on `PSGVariant`, and no source above tier 5 settles it.
 | U9 | A write within the tick | it takes effect at the next tick boundary | choice |
 | U10 | Starting state | counters 0, tone flip-flops set (they fall on the first tick), noise divider about to turn over, shift register as after a noise write | choice (the seed's) |
 | U11 | A new tone value | waits for the next reload | choice following S6's wording |
-| none | The fixed-rate noise divider while rate 3 is chosen | stands still, and resumes where it stopped | choice: no source mentions it |
+| U19 | The fixed-rate noise divider at a change of rate and while rate 3 is chosen | a change among rates 0 to 2 waits for the count in progress; at rate 3 the divider stands still, and resumes where it stopped | choice. TI's block diagrams (S1 figure 4, S2 page 4-37; **documented**, for TI's chip) draw a fixed divide-by-16 without a control input, then a divide-by-2/4/8, then the rate selector. What the second divider does at a rate change and at rate 3 is not drawn. Of three rules tried, this one fits the closed box best ([validation.md](validation.md), rung 5): a detector's opinion, not evidence |
 | U12 | The Mega Drive's registers at power-on | as Sega's other parts: silent | unsettled, taken from S6 and S19 |
 
 Findings of the build, with their evidence in [validation.md](validation.md):

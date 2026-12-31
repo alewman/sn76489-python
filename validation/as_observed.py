@@ -23,6 +23,10 @@ and U11, and the core does not adopt them.
    behaves the same way.
 3. At noise rate 3 the register shifts one tick after the third tone's output
    rises, where the core shifts on the tick it rises.
+4. While noise rate 3 is chosen the fixed-rate divider's output turns over on every
+   tick, so the phase after rate 3 depends on whether it lasted an odd or an even
+   number of ticks. FITTED to the box's output (2026-12-30; spec U19), and off by
+   default: only :class:`AsFitted` has it.
 """
 
 from __future__ import annotations
@@ -31,7 +35,9 @@ from sn76489_python import CLOCKS_PER_SAMPLE, SN76489
 
 
 class AsObserved(SN76489):
-    """The core with the three timing behaviours above. Slow and plain on purpose."""
+    """The core with timing behaviours 1 to 3 above. Slow and plain on purpose."""
+
+    turns_over_at_rate_3 = False  # behaviour 4
 
     def reset(self, *, silent_start: bool = False) -> None:
         super().reset(silent_start=silent_start)
@@ -72,6 +78,9 @@ class AsObserved(SN76489):
                     self.noise_elapsed = 0
                     self.noise_input ^= 1
                     shift = self.noise_input == 1
+            elif self.turns_over_at_rate_3:
+                self.noise_elapsed = 0
+                self.noise_input ^= 1
             if shift:
                 taps = variant.white_noise_taps if self.live_noise & 4 else 1
                 self.lfsr = (self.lfsr >> 1) | (((self.lfsr & taps).bit_count() & 1) << top)
@@ -89,3 +98,9 @@ class AsObserved(SN76489):
         bits = [*self.outputs, self.lfsr & 1]
         level = sum(table[self.volume[channel]] for channel in range(4) if bits[channel])
         return (level, level)
+
+
+class AsFitted(AsObserved):
+    """The stand-in with behaviour 4 as well (``closed_box.py --divider fitted``)."""
+
+    turns_over_at_rate_3 = True
